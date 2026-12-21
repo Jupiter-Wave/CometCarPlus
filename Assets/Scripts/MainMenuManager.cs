@@ -55,6 +55,10 @@ public class MainMenuManager : MonoBehaviour {
     // setup the listener to Show Main Menu screen when clicked
     backButton.onClick.RemoveAllListeners();
     backButton.onClick.AddListener(() => ShowMenu("Main"));
+
+    Font privacyFont = UIBestScore != null ? UIBestScore.font : null;
+    Transform canvas = _MainMenu != null ? _MainMenu.transform.parent : null;
+    PrivacyPolicyOpener.CreateMenuButton(canvas, privacyFont);
   }
 
   void setupCarSelect(){
@@ -113,6 +117,13 @@ public class MainMenuManager : MonoBehaviour {
       case "CarSelect":
         _CarsSelectMenu.SetActive(true);
         break;
+    }
+
+    Transform canvas = _MainMenu != null ? _MainMenu.transform.parent : null;
+    Transform privacyButton =
+        canvas != null ? canvas.Find("PrivacyButton") : null;
+    if (privacyButton != null) {
+      privacyButton.gameObject.SetActive(menuName == "Main");
     }
   }
 
