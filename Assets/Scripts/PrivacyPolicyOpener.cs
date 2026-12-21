@@ -35,10 +35,10 @@ public static class PrivacyPolicyOpener {
     buttonObject.transform.SetParent(parent, false);
 
     RectTransform rect = buttonObject.GetComponent<RectTransform>();
-    rect.anchorMin = new Vector2(0.5f, 1f);
-    rect.anchorMax = new Vector2(0.5f, 1f);
-    rect.pivot = new Vector2(0.5f, 1f);
-    rect.anchoredPosition = new Vector2(0f, -108f);
+    rect.anchorMin = new Vector2(0.5f, 0f);
+    rect.anchorMax = new Vector2(0.5f, 0f);
+    rect.pivot = new Vector2(0.5f, 0f);
+    rect.anchoredPosition = new Vector2(0f, 132f);
     rect.sizeDelta = new Vector2(300f, 40f);
 
     Image image = buttonObject.GetComponent<Image>();

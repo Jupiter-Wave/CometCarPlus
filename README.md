@@ -28,6 +28,7 @@ dodge falling meteors, and chase a high score. Higher scores unlock more cars.
    platforms.
 2. Clone this repo and add the folder in Unity Hub.
 3. Open `Assets/Scenes/StartMenu.unity`.
-4. Press Play. Controls are touch-only, so use Device Simulator, Unity
-   Remote, or a device.
+4. Press Play. The Game view opens as **Portrait Phone 1080x1920**.
+   Controls are touch-only, so use Device Simulator, Unity Remote, or
+   a device.
 5. Build from **File > Build Profiles**.
