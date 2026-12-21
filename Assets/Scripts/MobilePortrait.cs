@@ -19,7 +19,12 @@ public static class MobilePortrait {
     Screen.autorotateToPortraitUpsideDown = false;
     Screen.autorotateToLandscapeLeft = false;
     Screen.autorotateToLandscapeRight = false;
+    // WebGL maps this to screen.orientation.lock(), which
+    // desktop browsers and iOS Safari reject. Native players
+    // still lock to portrait.
+#if !UNITY_WEBGL || UNITY_EDITOR
     Screen.orientation = ScreenOrientation.Portrait;
+#endif
     SceneManager.sceneLoaded -= OnSceneLoaded;
     SceneManager.sceneLoaded += OnSceneLoaded;
   }
