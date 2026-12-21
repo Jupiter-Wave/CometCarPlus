@@ -14,6 +14,7 @@
     "com.unity.services.levelplay": "9.7.1",
     "com.unity.test-framework": "1.9.0",
     "com.unity.timeline": "6.7.0",
+    "com.unity.inputsystem": "6.7.0",
     "com.unity.ugui": "2.7.0",
     "com.unity.xr.legacyinputhelpers": "6.0.0",
     "com.unity.modules.accessibility": "1.0.0",
