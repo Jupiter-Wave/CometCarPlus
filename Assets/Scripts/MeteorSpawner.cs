@@ -31,5 +31,6 @@ public class MeteorSpawner : MonoBehaviour {
 
   void Spawner(){
     GameObject newMeteor = Instantiate(meteor, _spawnPositon);
+    MeteorWarning.Track(newMeteor);
   }
 }

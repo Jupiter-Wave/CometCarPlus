@@ -62,6 +62,7 @@ public class MainMenuManager : MonoBehaviour {
     SettingsMenu.Create(
         canvas, privacyFont, () => ShowMenu("Settings"),
         () => ShowMenu("Main"));
+    TitleMark.Apply(canvas, privacyFont, carNames);
     AudioVolume.ApplyAll();
     ShowMenu("Main");
   }
@@ -112,6 +113,8 @@ public class MainMenuManager : MonoBehaviour {
 
   public void CarColorButton(string carColorToSetInPlayerPref){
     PlayerPrefManager.SetSelectedCar(carColorToSetInPlayerPref);
+    Transform canvas = _MainMenu != null ? _MainMenu.transform.parent : null;
+    TitleMark.ApplyCar(canvas, carNames);
   }
 
   public void ShowMenu(string menuName){

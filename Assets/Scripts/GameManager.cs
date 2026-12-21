@@ -48,6 +48,12 @@ public class GameManager : MonoBehaviour {
   [HideInInspector]
   public bool gameIsOver = false;
 
+  // Score pop: 1 is the start of a pulse, 0 is idle.
+  // RisePortion is how much of the pulse is the grow.
+  private const float ScorePulseRise = 0.28f;
+  private float _scorePulse;
+  private Vector3 _scoreBaseScale = Vector3.one;
+
   void Awake() {
     if(gm == null){
       gm = this.gameObject.GetComponent<GameManager>();
@@ -81,6 +87,7 @@ public class GameManager : MonoBehaviour {
 
     // init scoreboard to 0
     UIScore.text = "0";
+    _scoreBaseScale = UIScore.rectTransform.localScale;
 
     // inactivate the GameOverScreen gameObject, if it is set
     if (GameOverScreen){
@@ -143,8 +150,54 @@ public class GameManager : MonoBehaviour {
     if(!gameIsOver || score == maxScore){
       score++;
       UIScore.text = score.ToString();
+      StartScorePulse();
     }
     return;
+  }
+
+  void Update() {
+    PulseScore();
+  }
+
+  /// <summary>
+  /// Starts a score pop. The first point grows from rest.
+  /// A point during the settle replays from the peak.
+  /// </summary>
+  private void StartScorePulse() {
+    float peak = 1f - ScorePulseRise;
+    if (_scorePulse <= 0f) {
+      _scorePulse = 1f;
+    } else if (_scorePulse < peak) {
+      _scorePulse = peak;
+    }
+  }
+
+  /// <summary>
+  /// Swells the score, then eases it back to its rest size.
+  /// </summary>
+  private void PulseScore() {
+    if (UIScore == null || _scorePulse <= 0f) {
+      return;
+    }
+
+    const float duration = 0.32f;
+    _scorePulse -= Time.deltaTime / duration;
+    float t = Mathf.Clamp01(1f - _scorePulse);
+    float bump;
+    if (t < ScorePulseRise) {
+      bump = Mathf.Sin((t / ScorePulseRise) * Mathf.PI * 0.5f);
+    } else {
+      float settle = (t - ScorePulseRise) / (1f - ScorePulseRise);
+      bump = Mathf.Cos(settle * Mathf.PI * 0.5f);
+    }
+
+    if (_scorePulse <= 0f) {
+      _scorePulse = 0f;
+      bump = 0f;
+    }
+
+    float scale = 1f + 0.16f * bump;
+    UIScore.rectTransform.localScale = _scoreBaseScale * scale;
   }
 
   // so not an Avengers reference :P
