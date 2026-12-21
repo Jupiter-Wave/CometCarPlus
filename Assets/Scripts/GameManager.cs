@@ -53,7 +53,7 @@ public class GameManager : MonoBehaviour {
       gm = this.gameObject.GetComponent<GameManager>();
     }
 
-    StartCoroutine(ShowHelpMessage("Car Follows Finger", 5f));
+    StartCoroutine(ShowHelpMessage("Drag to Move the Car", 5f));
 
     _carSpawnPositon = GetComponent<Transform>();
 

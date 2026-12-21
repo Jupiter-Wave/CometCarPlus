@@ -80,7 +80,12 @@ public class MainMenuManager : MonoBehaviour {
         UIScoreRequirement_Outline_ToCompare = int.Parse(UIScoreRequirement_Outline.text);
       }
 
-      string selectedCarColor = carCard.transform.FindDeepChild("SelectedString").GetComponent<Text>().text;
+      Text selectedString =
+          carCard.transform.FindDeepChild("SelectedString")
+              .GetComponent<Text>();
+      string selectedCarColor = selectedString.text;
+      // Color ids stay on the card; hide the leftover label.
+      selectedString.enabled = false;
 
       // setup the listener to set the string for the selected color car from PlayerPrefsManager.cs when clicked
       carCard.onClick.RemoveAllListeners();

@@ -8,7 +8,7 @@ dodge falling meteors, and chase a high score. Higher scores unlock more cars.
 ## How to play
 
 - Tap **Start**.
-- Drag around the planet. The car follows your finger.
+- Drag around the planet. The car follows your finger or mouse.
 - Score a point when a meteor hits the planet.
 - The run ends if a meteor hits your car.
 - Open **Cars** to pick an unlocked car.
@@ -29,6 +29,6 @@ dodge falling meteors, and chase a high score. Higher scores unlock more cars.
 2. Clone this repo and add the folder in Unity Hub.
 3. Open `Assets/Scenes/StartMenu.unity`.
 4. Press Play. The Game view opens as **Portrait Phone 1080x1920**.
-   Controls are touch-only, so use Device Simulator, Unity Remote, or
-   a device.
+   Drag with the mouse, or use Device Simulator, Unity Remote, or a
+   device for touch.
 5. Build from **File > Build Profiles**.

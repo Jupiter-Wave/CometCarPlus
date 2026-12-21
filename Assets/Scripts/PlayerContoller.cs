@@ -1,8 +1,6 @@
 ﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
-using UnityEngine.InputSystem.EnhancedTouch;
 
 public class PlayerContoller : MonoBehaviour {
   public GameObject playerExplosion;
@@ -29,10 +27,6 @@ public class PlayerContoller : MonoBehaviour {
   Animator _animator;
 
   void Awake() {
-    // Match the old Input Manager mouse-as-touch default so
-    // editor and desktop pointers still drive the car.
-    TouchSimulation.Enable();
-
     _rb = GetComponent<Rigidbody2D>();
     if (_rb == null) { // if AudioSource is missing
       Debug.LogWarning(
@@ -55,10 +49,10 @@ public class PlayerContoller : MonoBehaviour {
       return;
     }
 
-    // handles touch movement
+    // Follow a held finger or mouse button.
     Vector2 screenPosition;
     bool released;
-    if (TryGetPrimaryTouch(out screenPosition, out released)) {
+    if (TryGetPrimaryPointer(out screenPosition, out released)) {
       _touchPosition = Camera.main.ScreenToWorldPoint(screenPosition);
       _touchPosition.z = 0;
       _direction = (_touchPosition - transform.position);
@@ -88,27 +82,50 @@ public class PlayerContoller : MonoBehaviour {
   }
 
   /// <summary>
-  /// Reads the first active touch from the Input System.
-  /// screenPosition is the touch position in pixels. released is
-  /// true on the lift frame. Returns false when no touch is active.
+  /// Reads the active finger or mouse button.
+  /// screenPosition is the pointer position in pixels. released
+  /// is true on the lift frame. Returns false when idle.
   /// </summary>
-  private static bool TryGetPrimaryTouch(
+  private static bool TryGetPrimaryPointer(
       out Vector2 screenPosition, out bool released) {
     screenPosition = Vector2.zero;
     released = false;
 
-    Touchscreen touchscreen = Touchscreen.current;
-    if (touchscreen == null) {
+    if (TryReadPointer(
+            Touchscreen.current, out screenPosition, out released)) {
+      return true;
+    }
+
+    if (TryReadPointer(
+            Mouse.current, out screenPosition, out released)) {
+      return true;
+    }
+
+    return TryReadPointer(
+        Pointer.current, out screenPosition, out released);
+  }
+
+  /// <summary>
+  /// Reads press state from one pointer device.
+  /// pointer is a touchscreen or mouse. screenPosition and
+  /// released match TryGetPrimaryPointer. Returns false when
+  /// the device is missing or idle.
+  /// </summary>
+  private static bool TryReadPointer(
+      Pointer pointer, out Vector2 screenPosition,
+      out bool released) {
+    screenPosition = Vector2.zero;
+    released = false;
+    if (pointer == null) {
       return false;
     }
 
-    TouchControl touch = touchscreen.primaryTouch;
-    released = touch.press.wasReleasedThisFrame;
-    if (!touch.press.isPressed && !released) {
+    released = pointer.press.wasReleasedThisFrame;
+    if (!pointer.press.isPressed && !released) {
       return false;
     }
 
-    screenPosition = touch.position.ReadValue();
+    screenPosition = pointer.position.ReadValue();
     return true;
   }
 
