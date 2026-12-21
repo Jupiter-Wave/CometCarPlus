@@ -112,10 +112,14 @@ public class PlayerContoller : MonoBehaviour {
     return true;
   }
 
+  /// <summary>
+  /// Stops the car and switches the body to kinematic so physics
+  /// forces no longer move it.
+  /// </summary>
   void FreezeMotion() {
     playerCanMove = false;
     _rb.linearVelocity = new Vector2(0, 0);
-    _rb.isKinematic = true;
+    _rb.bodyType = RigidbodyType2D.Kinematic;
   }
 
   // public function to kill the player when they have a fall death
