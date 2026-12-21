@@ -55,10 +55,10 @@ public class PlayerContoller : MonoBehaviour {
       _touchPosition = Camera.main.ScreenToWorldPoint(touch.position);
       _touchPosition.z = 0;
       _direction = (_touchPosition - transform.position);
-      _rb.velocity = new Vector2(_direction.x, _direction.y) * moveSpeed;
+      _rb.linearVelocity = new Vector2(_direction.x, _direction.y) * moveSpeed;
 
       if(touch.phase == TouchPhase.Ended){
-        _rb.velocity = Vector2.zero;
+        _rb.linearVelocity = Vector2.zero;
       }
     }
 
@@ -75,7 +75,7 @@ public class PlayerContoller : MonoBehaviour {
 
   void FreezeMotion() {
     playerCanMove = false;
-        _rb.velocity = new Vector2(0,0);
+        _rb.linearVelocity = new Vector2(0,0);
     _rb.isKinematic = true;
   }
 
