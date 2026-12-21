@@ -12,9 +12,6 @@ public class PlayerContoller : MonoBehaviour {
   Rigidbody2D _rb;
   Vector3 _direction;
 
-  // handles sprite rotation along planet surface
-  RaycastHit2D _hitOnPlanet;
-
   // handles restraining movement to surface of planet
   public GameObject planet;
   private float _radius = 1.18f;
@@ -34,6 +31,8 @@ public class PlayerContoller : MonoBehaviour {
       // let's just add the AudioSource component dynamically
       _rb = gameObject.AddComponent<Rigidbody2D>();
     }
+    // Physics torque would otherwise spin the car off the surface.
+    _rb.freezeRotation = true;
 
     _rectTransform = GetComponent<RectTransform>();
     if (_rectTransform == null) {
@@ -64,21 +63,17 @@ public class PlayerContoller : MonoBehaviour {
       }
     }
 
-    // handles rotating sprite along planet
-    _hitOnPlanet = Physics2D.Raycast(
-        _rectTransform.anchoredPosition, -Vector2.up, 1f);
-    _rectTransform.rotation = Quaternion.Lerp(
-        _rectTransform.rotation,
-        Quaternion.FromToRotation(
-            _rectTransform.anchoredPosition, _hitOnPlanet.normal),
-        Time.deltaTime);
-
-    // handles constrained movement along planet. Without it, player will follow touch and break laws of physics
+    // Keep the car on the planet and facing outward. The offset
+    // must be normalized before it is used as a surface normal.
     Vector2 offset =
         _rectTransform.anchoredPosition - (Vector2)planet.transform.position;
-    offset.Normalize();
-    offset = offset * _radius;
-    _rectTransform.anchoredPosition = offset;
+    if (offset.sqrMagnitude > Mathf.Epsilon) {
+      offset.Normalize();
+      float angle =
+          Mathf.Atan2(offset.y, offset.x) * Mathf.Rad2Deg - 90f;
+      _rectTransform.rotation = Quaternion.Euler(0f, 0f, angle);
+      _rectTransform.anchoredPosition = offset * _radius;
+    }
   }
 
   /// <summary>
