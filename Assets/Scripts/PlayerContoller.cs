@@ -22,6 +22,8 @@ public class PlayerContoller : MonoBehaviour {
   // store references to components on the gameObject
   RectTransform _rectTransform;
   Animator _animator;
+  TiltSteering _tiltSteering;
+  private const float TiltSpeedScale = 2f;
 
   void Awake() {
     _rb = GetComponent<Rigidbody2D>();
@@ -40,6 +42,10 @@ public class PlayerContoller : MonoBehaviour {
           "Rect Transform component is missing from this game object. Adding one.");
       _rectTransform = gameObject.AddComponent<RectTransform>();
     }
+
+    if (PlayerPrefManager.UsesTilt()) {
+      _tiltSteering = new TiltSteering();
+    }
   }
 
   void Update() {
@@ -48,19 +54,10 @@ public class PlayerContoller : MonoBehaviour {
       return;
     }
 
-    // Follow a held finger or mouse button.
-    Vector2 screenPosition;
-    bool released;
-    if (TryGetPrimaryPointer(out screenPosition, out released)) {
-      _touchPosition = Camera.main.ScreenToWorldPoint(screenPosition);
-      _touchPosition.z = 0;
-      _direction = (_touchPosition - transform.position);
-      _rb.linearVelocity =
-          new Vector2(_direction.x, _direction.y) * moveSpeed;
-
-      if (released) {
-        _rb.linearVelocity = Vector2.zero;
-      }
+    if (PlayerPrefManager.UsesTilt()) {
+      ApplyTiltMovement();
+    } else {
+      ApplyTouchMovement();
     }
 
     // Keep the car on the planet and facing outward. The offset
@@ -74,6 +71,44 @@ public class PlayerContoller : MonoBehaviour {
       _rectTransform.rotation = Quaternion.Euler(0f, 0f, angle);
       _rectTransform.anchoredPosition = offset * _radius;
     }
+  }
+
+  /// <summary>
+  /// Follows a held finger or mouse button. The car stops when
+  /// the pointer is released.
+  /// </summary>
+  private void ApplyTouchMovement() {
+    Vector2 screenPosition;
+    bool released;
+    if (!TryGetPrimaryPointer(
+            out screenPosition, out released)) {
+      return;
+    }
+
+    _touchPosition = Camera.main.ScreenToWorldPoint(screenPosition);
+    _touchPosition.z = 0;
+    _direction = (_touchPosition - transform.position);
+    _rb.linearVelocity =
+        new Vector2(_direction.x, _direction.y) * moveSpeed;
+
+    if (released) {
+      _rb.linearVelocity = Vector2.zero;
+    }
+  }
+
+  /// <summary>
+  /// Moves the car in the current tilt direction. The car stops
+  /// while the sensor calibrates or the phone is near level.
+  /// </summary>
+  private void ApplyTiltMovement() {
+    Vector2 steer;
+    if (_tiltSteering != null &&
+        _tiltSteering.TryGetSteer(out steer)) {
+      _rb.linearVelocity = steer * moveSpeed * TiltSpeedScale;
+      return;
+    }
+
+    _rb.linearVelocity = Vector2.zero;
   }
 
   /// <summary>

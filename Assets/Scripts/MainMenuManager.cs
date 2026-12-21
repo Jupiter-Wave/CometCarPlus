@@ -59,6 +59,10 @@ public class MainMenuManager : MonoBehaviour {
     Font privacyFont = UIBestScore != null ? UIBestScore.font : null;
     Transform canvas = _MainMenu != null ? _MainMenu.transform.parent : null;
     PrivacyPolicyOpener.CreateMenuButton(canvas, privacyFont);
+    SettingsMenu.Create(
+        canvas, privacyFont, () => ShowMenu("Settings"),
+        () => ShowMenu("Main"));
+    ShowMenu("Main");
   }
 
   void setupCarSelect(){
@@ -113,6 +117,7 @@ public class MainMenuManager : MonoBehaviour {
     // all menus off by default until selected
     _MainMenu.SetActive(false);
     _CarsSelectMenu.SetActive(false);
+    SettingsMenu.SetPanelVisible(false);
 
     // switches to menu that is selected
     switch(menuName){
@@ -122,6 +127,9 @@ public class MainMenuManager : MonoBehaviour {
       case "CarSelect":
         _CarsSelectMenu.SetActive(true);
         break;
+      case "Settings":
+        SettingsMenu.SetPanelVisible(true);
+        break;
     }
 
     Transform canvas = _MainMenu != null ? _MainMenu.transform.parent : null;
@@ -130,6 +138,7 @@ public class MainMenuManager : MonoBehaviour {
     if (privacyButton != null) {
       privacyButton.gameObject.SetActive(menuName == "Main");
     }
+    SettingsMenu.SetOpenButtonVisible(menuName == "Main");
   }
 
   // Starts game

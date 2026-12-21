@@ -9,6 +9,7 @@ dodge falling meteors, and chase a high score. Higher scores unlock more cars.
 
 - Tap **Start**.
 - Drag around the planet. The car follows your finger or mouse.
+- Open **Settings** to switch controls from touch to tilt.
 - Score a point when a meteor hits the planet.
 - The run ends if a meteor hits your car.
 - Open **Cars** to pick an unlocked car.

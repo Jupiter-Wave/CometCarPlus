@@ -1,16 +1,19 @@
 using UnityEditor;
 using UnityEditor.Callbacks;
 #if UNITY_IOS
+using System.IO;
 using UnityEditor.iOS.Xcode;
 #endif
 
 /// <summary>
-/// Adds SafariServices so the iOS privacy policy view can compile.
+/// Adds SafariServices and the motion usage string for iOS
+/// player builds.
 /// </summary>
 public static class IosSafariViewPostProcess {
   /// <summary>
-  /// Links SafariServices.framework on iOS player builds.
-  /// target is the build target. pathToBuiltProject is the Xcode path.
+  /// Links SafariServices.framework and writes the motion
+  /// usage description. target is the build target.
+  /// pathToBuiltProject is the Xcode path.
   /// </summary>
   [PostProcessBuild]
   public static void OnPostProcessBuild(
@@ -31,6 +34,14 @@ public static class IosSafariViewPostProcess {
     project.AddFrameworkToProject(
         frameworkTarget, "SafariServices.framework", false);
     project.WriteToFile(projectPath);
+
+    string plistPath = Path.Combine(pathToBuiltProject, "Info.plist");
+    PlistDocument plist = new PlistDocument();
+    plist.ReadFromFile(plistPath);
+    plist.root.SetString(
+        "NSMotionUsageDescription",
+        "Motion is used to steer the car when tilt controls are on.");
+    plist.WriteToFile(plistPath);
 #endif
   }
 }
