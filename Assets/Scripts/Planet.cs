@@ -15,6 +15,7 @@ public class Planet : MonoBehaviour {
       // let's just add the AudioSource component dynamically
       _audio = gameObject.AddComponent<AudioSource>();
     }
+    AudioVolume.ApplySfx();
   }
 
   void PlaySound(AudioClip clip){

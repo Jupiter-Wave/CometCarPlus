@@ -19,6 +19,7 @@ public class BackgroundMusicPersist : MonoBehaviour{
     } else {
       _backgroundMusic.Play();
       DontDestroyOnLoad(this.gameObject);
+      AudioVolume.ApplyMusic();
     }
   }
 }

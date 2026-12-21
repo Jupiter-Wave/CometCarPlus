@@ -42,37 +42,42 @@ public static class PrivacyPolicyOpener {
     rect.sizeDelta = new Vector2(300f, 40f);
 
     Image image = buttonObject.GetComponent<Image>();
-    image.color = new Color(0f, 0f, 0f, 0.45f);
+    image.color = new Color(1f, 1f, 1f, 0f);
 
     if (font == null) {
       font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
     }
 
-    GameObject labelObject = new GameObject(
-        "Text", typeof(RectTransform), typeof(CanvasRenderer),
-        typeof(Text));
-    labelObject.transform.SetParent(buttonObject.transform, false);
-
-    RectTransform labelRect = labelObject.GetComponent<RectTransform>();
-    labelRect.anchorMin = Vector2.zero;
-    labelRect.anchorMax = Vector2.one;
-    labelRect.offsetMin = Vector2.zero;
-    labelRect.offsetMax = Vector2.zero;
-
-    Text label = labelObject.GetComponent<Text>();
-    label.font = font;
-    label.fontSize = 28;
-    label.resizeTextForBestFit = true;
-    label.resizeTextMinSize = 18;
-    label.resizeTextMaxSize = 28;
-    label.alignment = TextAnchor.MiddleCenter;
-    label.color = Color.white;
-    label.text = "Privacy Policy";
-    label.raycastTarget = false;
+    SettingsUi.CreateLabel(
+        buttonObject.transform, "Text", font, "Privacy Policy", 28,
+        new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, true);
+    StretchLabel(buttonObject.transform, "Text");
+    StretchLabel(buttonObject.transform, "TextOutline");
+    RectTransform outlineRect =
+        buttonObject.transform.Find("TextOutline") as RectTransform;
+    if (outlineRect != null) {
+      outlineRect.offsetMin = new Vector2(2.5f, -2.5f);
+      outlineRect.offsetMax = new Vector2(2.5f, -2.5f);
+    }
 
     Button button = buttonObject.GetComponent<Button>();
     button.targetGraphic = image;
     button.onClick.AddListener(Open);
+  }
+
+  /// <summary>
+  /// Stretches a named label to fill its button. parent is the
+  /// button transform. name is Text or TextOutline.
+  /// </summary>
+  private static void StretchLabel(Transform parent, string name) {
+    RectTransform rect = parent.Find(name) as RectTransform;
+    if (rect == null) {
+      return;
+    }
+    rect.anchorMin = Vector2.zero;
+    rect.anchorMax = Vector2.one;
+    rect.offsetMin = Vector2.zero;
+    rect.offsetMax = Vector2.zero;
   }
 
   /// <summary>

@@ -62,6 +62,7 @@ public class MainMenuManager : MonoBehaviour {
     SettingsMenu.Create(
         canvas, privacyFont, () => ShowMenu("Settings"),
         () => ShowMenu("Main"));
+    AudioVolume.ApplyAll();
     ShowMenu("Main");
   }
 

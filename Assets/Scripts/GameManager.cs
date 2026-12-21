@@ -66,6 +66,7 @@ public class GameManager : MonoBehaviour {
       // let's just add the AudioSource component dynamically
       _audio = gameObject.AddComponent<AudioSource>();
     }
+    AudioVolume.ApplyAll();
 
     _selectedCarString = PlayerPrefManager.GetSelectedCar();
     SpawnSelectedCar(_selectedCarString);
@@ -129,6 +130,7 @@ public class GameManager : MonoBehaviour {
 
   public void SpawnCarFactory(int carNumber){
     Instantiate(selectableCars[carNumber], _carSpawnPositon);
+    AudioVolume.ApplySfx();
   }
 
   // play sound through the audiosource on the gameobject

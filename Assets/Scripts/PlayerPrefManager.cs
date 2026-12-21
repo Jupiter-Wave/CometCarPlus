@@ -1,13 +1,16 @@
 using UnityEngine;
 
 /// <summary>
-/// Stores high score, selected car, and control scheme with
-/// PlayerPrefs. Keys stay the same so existing saves keep working.
+/// Stores high score, selected car, control scheme, and volume
+/// with PlayerPrefs. Keys stay the same so existing saves keep
+/// working.
 /// </summary>
 public static class PlayerPrefManager {
   private const string HighscoreKey = "Highscore";
   private const string SelectedCarKey = "SelectedCar";
   private const string ControlSchemeKey = "ControlScheme";
+  private const string MusicVolumeKey = "MusicVolume";
+  private const string SfxVolumeKey = "SfxVolume";
   private const string DefaultCar = "red";
   public const string TouchScheme = "Touch";
   public const string TiltScheme = "Tilt";
@@ -72,5 +75,41 @@ public static class PlayerPrefManager {
   /// </summary>
   public static void ToggleControlScheme() {
     SetControlScheme(UsesTilt() ? TouchScheme : TiltScheme);
+  }
+
+  /// <summary>
+  /// Saves music volume. volume is clamped to 0 through 1.
+  /// </summary>
+  public static void SetMusicVolume(float volume) {
+    PlayerPrefs.SetFloat(MusicVolumeKey, ClampVolume(volume));
+  }
+
+  /// <summary>
+  /// Returns saved music volume, or 1 when none is stored.
+  /// </summary>
+  public static float GetMusicVolume() {
+    return ClampVolume(PlayerPrefs.GetFloat(MusicVolumeKey, 1f));
+  }
+
+  /// <summary>
+  /// Saves sound-effect volume. volume is clamped to 0 through 1.
+  /// </summary>
+  public static void SetSfxVolume(float volume) {
+    PlayerPrefs.SetFloat(SfxVolumeKey, ClampVolume(volume));
+  }
+
+  /// <summary>
+  /// Returns saved sound-effect volume, or 1 when none is stored.
+  /// </summary>
+  public static float GetSfxVolume() {
+    return ClampVolume(PlayerPrefs.GetFloat(SfxVolumeKey, 1f));
+  }
+
+  /// <summary>
+  /// Clamps a volume slider value to 0 through 1.
+  /// volume is the raw slider value.
+  /// </summary>
+  private static float ClampVolume(float volume) {
+    return Mathf.Clamp01(volume);
   }
 }

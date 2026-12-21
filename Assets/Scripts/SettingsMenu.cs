@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Builds the start-menu Settings button and controls panel.
@@ -35,6 +35,7 @@ public static class SettingsMenu {
     CreateOpenButton(canvas, arcadeFont, onOpen);
     CreatePanel(canvas, arcadeFont, toggleFont, onBack);
     RefreshToggleLabel();
+    RefreshSliders();
     SetPanelVisible(false);
     SetOpenButtonVisible(true);
   }
@@ -61,6 +62,7 @@ public static class SettingsMenu {
     }
     if (visible) {
       RefreshToggleLabel();
+      RefreshSliders();
     }
   }
 
@@ -75,17 +77,17 @@ public static class SettingsMenu {
       return;
     }
 
-    CreateButton(
+    SettingsUi.CreateButton(
         canvas, "SettingsButton", font, "SETTINGS", 36,
         new Vector2(0.5f, 0f), new Vector2(0f, 200f),
-        new Vector2(240f, 52f), onOpen);
+        new Vector2(240f, 52f), onOpen, true);
   }
 
   /// <summary>
-  /// Creates the settings panel with the controls toggle and
-  /// a Back button. canvas is the parent. arcadeFont labels
-  /// the title and Back. toggleFont draws the controls row.
-  /// onBack returns to the main menu.
+  /// Creates the settings panel with volume sliders, the
+  /// controls toggle, and a Back button. canvas is the parent.
+  /// arcadeFont labels the title and Back. toggleFont draws
+  /// the controls row. onBack returns to the main menu.
   /// </summary>
   private static void CreatePanel(
       Transform canvas, Font arcadeFont, Font toggleFont,
@@ -98,26 +100,47 @@ public static class SettingsMenu {
         new GameObject("SettingsPanel", typeof(RectTransform));
     panel.transform.SetParent(canvas, false);
     RectTransform panelRect = panel.GetComponent<RectTransform>();
-    panelRect.anchorMin = Vector2.zero;
-    panelRect.anchorMax = Vector2.one;
-    panelRect.offsetMin = Vector2.zero;
-    panelRect.offsetMax = Vector2.zero;
+    panelRect.anchorMin = new Vector2(0.5f, 0.5f);
+    panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+    panelRect.pivot = new Vector2(0.5f, 0.5f);
+    panelRect.anchoredPosition = Vector2.zero;
+    panelRect.sizeDelta = new Vector2(800f, 1410f);
 
-    CreateLabel(
+    SettingsUi.CreateFrame(canvas, panel.transform);
+
+    SettingsUi.CreateLabel(
         panel.transform, "SettingsTitle", arcadeFont, "SETTINGS",
-        64, new Vector2(0.5f, 0.5f), new Vector2(0f, 180f),
-        new Vector2(520f, 80f));
+        64, new Vector2(0.5f, 0.5f), new Vector2(0f, 280f),
+        new Vector2(520f, 80f), true);
 
-    CreateButton(
+    SettingsUi.CreateLabel(
+        panel.transform, "MusicLabel", arcadeFont, "MUSIC", 36,
+        new Vector2(0.5f, 0.5f), new Vector2(0f, 180f),
+        new Vector2(520f, 48f), true);
+    SettingsUi.CreateSlider(
+        panel.transform, "MusicSlider",
+        new Vector2(0f, 130f), PlayerPrefManager.GetMusicVolume(),
+        OnMusicChanged);
+
+    SettingsUi.CreateLabel(
+        panel.transform, "SfxLabel", arcadeFont, "SOUND EFFECTS",
+        36, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f),
+        new Vector2(520f, 48f), true);
+    SettingsUi.CreateSlider(
+        panel.transform, "SfxSlider",
+        new Vector2(0f, 10f), PlayerPrefManager.GetSfxVolume(),
+        OnSfxChanged);
+
+    SettingsUi.CreateButton(
         panel.transform, "ControlsToggle", toggleFont,
         ToggleText(), 34, new Vector2(0.5f, 0.5f),
-        new Vector2(0f, 40f), new Vector2(620f, 72f),
-        CycleControls);
+        new Vector2(0f, -80f), new Vector2(620f, 72f),
+        CycleControls, true);
 
-    CreateButton(
+    SettingsUi.CreateButton(
         panel.transform, "SettingsBackButton", arcadeFont, "BACK",
         40, new Vector2(0.5f, 0f), new Vector2(0f, 145f),
-        new Vector2(230f, 80f), onBack);
+        new Vector2(230f, 80f), onBack, true);
   }
 
   /// <summary>
@@ -129,6 +152,23 @@ public static class SettingsMenu {
   }
 
   /// <summary>
+  /// Saves music volume and applies it. value is 0 through 1.
+  /// </summary>
+  private static void OnMusicChanged(float value) {
+    PlayerPrefManager.SetMusicVolume(value);
+    AudioVolume.ApplyMusic();
+  }
+
+  /// <summary>
+  /// Saves sound-effect volume and applies it. value is 0
+  /// through 1.
+  /// </summary>
+  private static void OnSfxChanged(float value) {
+    PlayerPrefManager.SetSfxVolume(value);
+    AudioVolume.ApplySfx();
+  }
+
+  /// <summary>
   /// Writes the current scheme into the controls toggle.
   /// </summary>
   private static void RefreshToggleLabel() {
@@ -137,15 +177,25 @@ public static class SettingsMenu {
       return;
     }
 
-    Transform labelTransform = panel.Find("ControlsToggle/Text");
-    if (labelTransform == null) {
+    Transform toggle = panel.Find("ControlsToggle");
+    if (toggle != null) {
+      SettingsUi.SetLabelText(toggle, "Text", ToggleText());
+    }
+  }
+
+  /// <summary>
+  /// Writes saved volumes into the settings sliders.
+  /// </summary>
+  private static void RefreshSliders() {
+    Transform panel = FindNamed("SettingsPanel");
+    if (panel == null) {
       return;
     }
 
-    Text label = labelTransform.GetComponent<Text>();
-    if (label != null) {
-      label.text = ToggleText();
-    }
+    SettingsUi.SetSliderValue(
+        panel, "MusicSlider", PlayerPrefManager.GetMusicVolume());
+    SettingsUi.SetSliderValue(
+        panel, "SfxSlider", PlayerPrefManager.GetSfxVolume());
   }
 
   /// <summary>
@@ -161,88 +211,17 @@ public static class SettingsMenu {
   /// objects. name is SettingsButton or SettingsPanel.
   /// </summary>
   private static Transform FindNamed(string name) {
-    GameObject canvas = GameObject.Find("StartMenu");
-    if (canvas == null) {
-      return null;
+    GameObject[] roots =
+        SceneManager.GetActiveScene().GetRootGameObjects();
+    for (int i = 0; i < roots.Length; i++) {
+      if (roots[i].name != "StartMenu") {
+        continue;
+      }
+      Transform found = roots[i].transform.Find(name);
+      if (found != null) {
+        return found;
+      }
     }
-    return canvas.transform.Find(name);
-  }
-
-  /// <summary>
-  /// Creates a labeled button. parent is the UI parent. name
-  /// is the object name. font, label, and fontSize style the
-  /// text. anchor, position, and size place the rect. onClick
-  /// runs when pressed. Returns the button object.
-  /// </summary>
-  private static GameObject CreateButton(
-      Transform parent, string name, Font font, string label,
-      int fontSize, Vector2 anchor, Vector2 position,
-      Vector2 size, Action onClick) {
-    GameObject buttonObject = new GameObject(
-        name, typeof(RectTransform), typeof(CanvasRenderer),
-        typeof(Image), typeof(Button));
-    buttonObject.transform.SetParent(parent, false);
-
-    RectTransform rect = buttonObject.GetComponent<RectTransform>();
-    rect.anchorMin = anchor;
-    rect.anchorMax = anchor;
-    rect.pivot = new Vector2(0.5f, 0.5f);
-    if (anchor.y <= 0f) {
-      rect.pivot = new Vector2(0.5f, 0f);
-    }
-    rect.anchoredPosition = position;
-    rect.sizeDelta = size;
-
-    Image image = buttonObject.GetComponent<Image>();
-    image.color = new Color(0f, 0f, 0f, 0.45f);
-
-    CreateLabel(
-        buttonObject.transform, "Text", font, label, fontSize,
-        new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-    RectTransform labelRect =
-        buttonObject.transform.Find("Text") as RectTransform;
-    labelRect.anchorMin = Vector2.zero;
-    labelRect.anchorMax = Vector2.one;
-    labelRect.offsetMin = Vector2.zero;
-    labelRect.offsetMax = Vector2.zero;
-
-    Button button = buttonObject.GetComponent<Button>();
-    button.targetGraphic = image;
-    button.onClick.AddListener(() => onClick());
-    return buttonObject;
-  }
-
-  /// <summary>
-  /// Creates a UI label. parent is the UI parent. name is the
-  /// object name. font, text, and fontSize style the label.
-  /// anchor, position, and size place the rect.
-  /// </summary>
-  private static void CreateLabel(
-      Transform parent, string name, Font font, string text,
-      int fontSize, Vector2 anchor, Vector2 position,
-      Vector2 size) {
-    GameObject labelObject = new GameObject(
-        name, typeof(RectTransform), typeof(CanvasRenderer),
-        typeof(Text));
-    labelObject.transform.SetParent(parent, false);
-
-    RectTransform rect = labelObject.GetComponent<RectTransform>();
-    rect.anchorMin = anchor;
-    rect.anchorMax = anchor;
-    rect.pivot = new Vector2(0.5f, 0.5f);
-    rect.anchoredPosition = position;
-    rect.sizeDelta = size;
-
-    Text label = labelObject.GetComponent<Text>();
-    label.font = font;
-    label.fontSize = fontSize;
-    label.resizeTextForBestFit = true;
-    label.resizeTextMinSize = 18;
-    label.resizeTextMaxSize = fontSize;
-    label.alignment = TextAnchor.MiddleCenter;
-    label.color = Color.white;
-    label.text = text;
-    label.raycastTarget = false;
-    label.horizontalOverflow = HorizontalWrapMode.Overflow;
+    return null;
   }
 }
