@@ -37,3 +37,17 @@ sysinfo.txt
 # Builds
 *.apk
 *.unitypackage
+
+# macOS Finder metadata
+.DS_Store
+
+# Local Unity editor settings
+/[Uu]ser[Ss]ettings/
+
+# Unity editor and shader logs
+/Logs/Editor.log
+/Logs/Editor-UDS.log
+/Logs/AssetImportWorker*.log
+/Logs/UDS-Service.log
+/Logs/upm.log
+/Logs/shadercompiler-*.log
