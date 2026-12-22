@@ -82,14 +82,16 @@ public static class SettingsUi {
       RectTransform outlineRect =
           buttonObject.transform.Find("TextOutline") as RectTransform;
       if (outlineRect != null) {
-        outlineRect.offsetMin = new Vector2(2.5f, -2.5f);
-        outlineRect.offsetMax = new Vector2(2.5f, -2.5f);
+        Vector2 shift = ArcadeText.OutlineShift(fontSize);
+        outlineRect.offsetMin = shift;
+        outlineRect.offsetMax = shift;
       }
     }
 
     Button button = buttonObject.GetComponent<Button>();
     button.targetGraphic = image;
     button.onClick.AddListener(() => onClick());
+    MenuFx.Bind(button);
     return buttonObject;
   }
 
@@ -103,10 +105,12 @@ public static class SettingsUi {
       Transform parent, string name, Font font, string text,
       int fontSize, Vector2 anchor, Vector2 position,
       Vector2 size, bool outlined) {
+    text = ArcadeText.ForFont(font, text);
     if (outlined) {
       CreateText(
           parent, name + "Outline", font, text, fontSize, anchor,
-          position + new Vector2(2.5f, -2.5f), size, OutlineColor);
+          position + ArcadeText.OutlineShift(fontSize), size,
+          OutlineColor);
     }
 
     CreateText(
@@ -229,6 +233,7 @@ public static class SettingsUi {
     label.text = text;
     label.raycastTarget = false;
     label.horizontalOverflow = HorizontalWrapMode.Overflow;
+    label.verticalOverflow = VerticalWrapMode.Overflow;
   }
 
   /// <summary>

@@ -39,7 +39,7 @@ public static class PrivacyPolicyOpener {
     rect.anchorMax = new Vector2(0.5f, 0f);
     rect.pivot = new Vector2(0.5f, 0f);
     rect.anchoredPosition = new Vector2(0f, 132f);
-    rect.sizeDelta = new Vector2(300f, 40f);
+    rect.sizeDelta = new Vector2(460f, 48f);
 
     Image image = buttonObject.GetComponent<Image>();
     image.color = new Color(1f, 1f, 1f, 0f);
@@ -48,21 +48,25 @@ public static class PrivacyPolicyOpener {
       font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
     }
 
+    const int fontSize = 34;
     SettingsUi.CreateLabel(
-        buttonObject.transform, "Text", font, "Privacy Policy", 28,
-        new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, true);
+        buttonObject.transform, "Text", font, "Privacy Policy",
+        fontSize, new Vector2(0.5f, 0.5f), Vector2.zero,
+        Vector2.zero, true);
     StretchLabel(buttonObject.transform, "Text");
     StretchLabel(buttonObject.transform, "TextOutline");
     RectTransform outlineRect =
         buttonObject.transform.Find("TextOutline") as RectTransform;
     if (outlineRect != null) {
-      outlineRect.offsetMin = new Vector2(2.5f, -2.5f);
-      outlineRect.offsetMax = new Vector2(2.5f, -2.5f);
+      Vector2 shift = ArcadeText.OutlineShift(fontSize);
+      outlineRect.offsetMin = shift;
+      outlineRect.offsetMax = shift;
     }
 
     Button button = buttonObject.GetComponent<Button>();
     button.targetGraphic = image;
     button.onClick.AddListener(Open);
+    MenuFx.Bind(button);
   }
 
   /// <summary>

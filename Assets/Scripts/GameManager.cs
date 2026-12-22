@@ -101,6 +101,9 @@ public class GameManager : MonoBehaviour {
     // setup the listener to ReeturnToMenu when clicked
     MenuButton.onClick.RemoveAllListeners();
     MenuButton.onClick.AddListener(() => LoadSceneAfterGameOverThroughButton("StartMenu"));
+
+    MenuFx.Bind(RetryButton);
+    MenuFx.Bind(MenuButton);
   }
 
   public void SpawnSelectedCar(string carColor){
@@ -244,11 +247,35 @@ public class GameManager : MonoBehaviour {
 
   // handles pop up help message at beginning of game
   IEnumerator ShowHelpMessage(string message, float delay){
-    HelpMessage.text = message;
-    HelpMessage_Outline.text = message;
+    string spaced = ArcadeText.Spread(message);
+    ApplyHelp(HelpMessage, spaced);
+    ApplyHelp(HelpMessage_Outline, spaced);
+    if (HelpMessage != null && HelpMessage_Outline != null) {
+      HelpMessage_Outline.rectTransform.anchoredPosition =
+          HelpMessage.rectTransform.anchoredPosition
+          + new Vector2(3f, -3f);
+    }
     yield return new WaitForSeconds(delay);
     HelpMessage.enabled = false;
     HelpMessage_Outline.enabled = false;
+  }
+
+  /// <summary>
+  /// Writes a help line into a wide rect so the arcade
+  /// letters are not clipped. label is the fill or outline.
+  /// message is the already spaced string.
+  /// </summary>
+  private static void ApplyHelp(Text label, string message) {
+    if (label == null) {
+      return;
+    }
+    label.text = message;
+    label.horizontalOverflow = HorizontalWrapMode.Overflow;
+    label.verticalOverflow = VerticalWrapMode.Overflow;
+    RectTransform rect = label.rectTransform;
+    Vector2 size = rect.sizeDelta;
+    size.x = 2800f;
+    rect.sizeDelta = size;
   }
 
   // handles fade out event

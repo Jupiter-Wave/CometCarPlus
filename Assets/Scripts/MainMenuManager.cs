@@ -56,6 +56,10 @@ public class MainMenuManager : MonoBehaviour {
     backButton.onClick.RemoveAllListeners();
     backButton.onClick.AddListener(() => ShowMenu("Main"));
 
+    MenuFx.Bind(startButton);
+    MenuFx.Bind(carsButton);
+    MenuFx.Bind(backButton);
+
     Font privacyFont = UIBestScore != null ? UIBestScore.font : null;
     Transform canvas = _MainMenu != null ? _MainMenu.transform.parent : null;
     PrivacyPolicyOpener.CreateMenuButton(canvas, privacyFont);
@@ -74,6 +78,9 @@ public class MainMenuManager : MonoBehaviour {
 
     UIBestScore.text = bestScore.ToString();
     UIBestScore_Outline.text = bestScore.ToString();
+
+    string savedCar = PlayerPrefManager.GetSelectedCar();
+    Button selectedCard = null;
 
     for(int i = 0; i < carNames.Length; i++){
       Button carCard = carNames[i];
@@ -96,6 +103,9 @@ public class MainMenuManager : MonoBehaviour {
       // setup the listener to set the string for the selected color car from PlayerPrefsManager.cs when clicked
       carCard.onClick.RemoveAllListeners();
       carCard.onClick.AddListener(() => CarColorButton(selectedCarColor));
+      if (selectedCarColor == savedCar) {
+        selectedCard = carCard;
+      }
 
       if(bestScore >= UIScoreRequirement_ToCompare){
         carCard.GetComponent<Button>().interactable = true;
@@ -108,13 +118,37 @@ public class MainMenuManager : MonoBehaviour {
         carCard.GetComponent<Button>().interactable = false;
         carCard.GetComponent<Image>().color = Color.black;
       }
+      MenuFx.Bind(carCard);
     }
+
+    CarSelectMark.Show(selectedCard);
   }
 
   public void CarColorButton(string carColorToSetInPlayerPref){
     PlayerPrefManager.SetSelectedCar(carColorToSetInPlayerPref);
     Transform canvas = _MainMenu != null ? _MainMenu.transform.parent : null;
     TitleMark.ApplyCar(canvas, carNames);
+    CarSelectMark.Show(CardFor(carColorToSetInPlayerPref));
+  }
+
+  /// <summary>
+  /// Finds the car button whose hidden color id matches.
+  /// carColor is the saved id, such as "red".
+  /// </summary>
+  private Button CardFor(string carColor) {
+    for (int i = 0; i < carNames.Length; i++) {
+      Button carCard = carNames[i];
+      if (carCard == null) {
+        continue;
+      }
+      Transform label =
+          carCard.transform.FindDeepChild("SelectedString");
+      Text text = label != null ? label.GetComponent<Text>() : null;
+      if (text != null && text.text == carColor) {
+        return carCard;
+      }
+    }
+    return null;
   }
 
   public void ShowMenu(string menuName){
