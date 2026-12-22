@@ -18,6 +18,7 @@ public class UnityAdsManager : MonoBehaviour {
   public string androidInterstitialAdUnitId;
 
 #if !UNITY_WEBGL
+  private const string PrefabResource = "HandlesUnityAdObject";
   private static UnityAdsManager instance;
   private LevelPlayInterstitialAd interstitialAd;
   private int deathCount;
@@ -62,11 +63,34 @@ public class UnityAdsManager : MonoBehaviour {
 #endif
   }
 
+  /// <summary>
+  /// Creates the ads object when the loaded scene has none.
+  /// The prefab lives in Resources so its keys stay in one place.
+  /// </summary>
+  [RuntimeInitializeOnLoadMethod(
+      RuntimeInitializeLoadType.AfterSceneLoad)]
+  private static void EnsureInstance() {
+#if UNITY_WEBGL
+    return;
+#else
+    if (FindAnyObjectByType<UnityAdsManager>() != null) {
+      return;
+    }
+
+    GameObject prefab = Resources.Load<GameObject>(PrefabResource);
+    if (prefab == null) {
+      Debug.LogWarning(
+          "HandlesUnityAdObject prefab is missing from Resources.");
+      return;
+    }
+
+    Instantiate(prefab);
+#endif
+  }
+
   void Awake() {
 #if UNITY_WEBGL
-    // This object also holds the background music, so only
-    // remove the ads component.
-    Destroy(this);
+    Destroy(gameObject);
     return;
 #else
     if (instance != null && instance != this) {

@@ -816,14 +816,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: MenuButton
       objectReference: {fileID: 0}
-    - target: {fileID: 7256649996941796943, guid: 0eafe03f5af71487d991d250605772f3, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 1147493255}
-    - target: {fileID: 7256649996941796943, guid: 0eafe03f5af71487d991d250605772f3, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: IncrementDeathCountAndRunAd
-      objectReference: {fileID: 0}
     - target: {fileID: 7256649998044108976, guid: 0eafe03f5af71487d991d250605772f3, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.5
@@ -1921,67 +1913,6 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
---- !u!1001 &825519287
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1577988866253409865, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-      propertyPath: m_RootOrder
-      value: 7
-      objectReference: {fileID: 0}
-    - target: {fileID: 1577988866253409865, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1577988866253409865, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1577988866253409865, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1577988866253409865, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1577988866253409865, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1577988866253409865, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1577988866253409865, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1577988866253409865, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1577988866253409865, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1577988866253409865, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1577988866253409879, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-      propertyPath: m_Name
-      value: HandlesUnityAdObject
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
 --- !u!1001 &895312421
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2650,17 +2581,6 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
---- !u!114 &1147493255 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1577988866253409864, guid: 46bb6e4a5330f4f908aa0a97be357276, type: 3}
-  m_PrefabInstance: {fileID: 825519287}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 931c1a2215fd24fc8830247b2fe5259d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &1161683325
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2881,14 +2801,6 @@ PrefabInstance:
     - target: {fileID: 7256649996941796941, guid: 0eafe03f5af71487d991d250605772f3, type: 3}
       propertyPath: m_Name
       value: RetryButton
-      objectReference: {fileID: 0}
-    - target: {fileID: 7256649996941796943, guid: 0eafe03f5af71487d991d250605772f3, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 1147493255}
-    - target: {fileID: 7256649996941796943, guid: 0eafe03f5af71487d991d250605772f3, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: IncrementDeathCountAndRunAd
       objectReference: {fileID: 0}
     - target: {fileID: 7256649998044108976, guid: 0eafe03f5af71487d991d250605772f3, type: 3}
       propertyPath: m_LocalScale.x
@@ -4430,4 +4342,3 @@ SceneRoots:
   - {fileID: 1484364496}
   - {fileID: 448820722}
   - {fileID: 293890864}
-  - {fileID: 825519287}
