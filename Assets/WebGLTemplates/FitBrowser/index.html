@@ -30,6 +30,17 @@
     <script>
       let canvas = document.querySelector("#unity-canvas");
       let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
+      let container = document.querySelector("#unity-container");
+
+      // itch launches mobile pages fullscreen. Mark touch
+      // browsers so the canvas fills the phone viewport.
+      var mobile = /iPhone|iPad|iPod|Android/i.test(
+          navigator.userAgent) ||
+          (navigator.maxTouchPoints > 1 &&
+           window.matchMedia("(pointer: coarse)").matches);
+      if (mobile) {
+        container.className = "unity-mobile";
+      }
 
       // Shows a temporary message banner/ribbon for a few seconds, or
       // a permanent error message on top of the canvas if type=='error'.
@@ -107,21 +118,43 @@
       // mouse and touch can reach the menus and the car.
       function fitCanvas() {
         var aspect = 1080 / 1920;
-        var width = window.innerWidth;
-        var height = window.innerHeight;
+        var footer = document.querySelector("#unity-footer");
+        var footerHeight = 0;
+        if (container.className.indexOf("unity-mobile") < 0 &&
+            footer) {
+          footerHeight = footer.offsetHeight;
+        }
+        var view = window.visualViewport;
+        var maxWidth = view ? view.width : window.innerWidth;
+        var viewHeight = view ? view.height : window.innerHeight;
+        var maxHeight = Math.max(1, viewHeight - footerHeight);
+        var width = maxWidth;
+        var height = maxHeight;
         if (width / height > aspect) {
-          height = window.innerHeight;
+          height = maxHeight;
           width = height * aspect;
         } else {
-          width = window.innerWidth;
+          width = maxWidth;
           height = width / aspect;
         }
         fullscreenContainer.style.width = width + "px";
         fullscreenContainer.style.height = height + "px";
       }
 
+      // Keep a drag from scrolling or zooming the phone page.
+      function holdTouch(event) {
+        event.preventDefault();
+      }
+      canvas.addEventListener(
+          "touchmove", holdTouch, {passive: false});
+
       fitCanvas();
       window.addEventListener("resize", fitCanvas);
+      window.addEventListener("orientationchange", fitCanvas);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener(
+            "resize", fitCanvas);
+      }
 
 
       var script = document.createElement("script");

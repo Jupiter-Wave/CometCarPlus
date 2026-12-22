@@ -61,11 +61,7 @@ public class GameManager : MonoBehaviour {
 
     string helpMessage = PlayerPrefManager.UsesTilt()
         ? "Tilt to Move the Car"
-#if UNITY_WEBGL
-        : "Drag Mouse to Move the Car";
-#else
         : "Drag to Move the Car";
-#endif
     StartCoroutine(ShowHelpMessage(helpMessage, 5f));
 
     _carSpawnPositon = GetComponent<Transform>();

@@ -136,7 +136,7 @@ public static class SettingsMenu {
 #if UNITY_WEBGL
     SettingsUi.CreateLabel(
         panel.transform, "ControlsLabel", arcadeFont,
-        "MOUSE CONTROLS", 34, new Vector2(0.5f, 0.5f),
+        "DRAG CONTROLS", 34, new Vector2(0.5f, 0.5f),
         new Vector2(0f, -80f), new Vector2(620f, 72f), true);
 #else
     SettingsUi.CreateButton(
