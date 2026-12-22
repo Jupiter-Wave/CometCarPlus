@@ -1,11 +1,14 @@
+#if !UNITY_WEBGL
 using System.Collections;
 using Unity.Services.LevelPlay;
+#endif
 using UnityEngine;
 
 /// <summary>
 /// Loads and shows LevelPlay interstitial ads after player deaths.
 /// Set the LevelPlay App Key and interstitial ad unit IDs on the
-/// HandlesUnityAdObject prefab before shipping ads.
+/// HandlesUnityAdObject prefab before shipping ads. WebGL builds
+/// skip ads entirely.
 /// </summary>
 public class UnityAdsManager : MonoBehaviour {
   public bool isTestAd;
@@ -14,17 +17,22 @@ public class UnityAdsManager : MonoBehaviour {
   public string iosInterstitialAdUnitId;
   public string androidInterstitialAdUnitId;
 
+#if !UNITY_WEBGL
   private static UnityAdsManager instance;
   private LevelPlayInterstitialAd interstitialAd;
   private int deathCount;
   private bool initialized;
   private const int DeathsPerAd = 3;
+#endif
 
   /// <summary>
   /// Called after player death. Shows an interstitial every few
   /// deaths when LevelPlay has a loaded ad ready.
   /// </summary>
   public static void IncrementDeathCountAndRunAd() {
+#if UNITY_WEBGL
+    return;
+#else
     if (instance == null) {
       return;
     }
@@ -35,6 +43,7 @@ public class UnityAdsManager : MonoBehaviour {
     }
 
     instance.ShowInterstitialIfReady();
+#endif
   }
 
   /// <summary>
@@ -42,14 +51,22 @@ public class UnityAdsManager : MonoBehaviour {
   /// call before or after SDK initialization.
   /// </summary>
   public static void ApplyPrivacySettings() {
+#if UNITY_WEBGL
+    return;
+#else
     bool personalized = AdsConsent.AllowsPersonalized();
     LevelPlayPrivacySettings.SetCOPPA(false);
     LevelPlayPrivacySettings.SetGDPRConsent(personalized);
     LevelPlayPrivacySettings.SetCCPA(
         AdsConsent.IsDoNotSell() || !personalized);
+#endif
   }
 
   void Awake() {
+#if UNITY_WEBGL
+    Destroy(gameObject);
+    return;
+#else
     if (instance != null && instance != this) {
       Destroy(gameObject);
       return;
@@ -57,17 +74,25 @@ public class UnityAdsManager : MonoBehaviour {
 
     instance = this;
     DontDestroyOnLoad(gameObject);
+#endif
   }
 
   void Start() {
+#if UNITY_WEBGL
+    return;
+#else
     if (instance != this) {
       return;
     }
 
     StartCoroutine(StartAdsWhenReady());
+#endif
   }
 
   void OnDestroy() {
+#if UNITY_WEBGL
+    return;
+#else
     if (instance != this) {
       return;
     }
@@ -82,8 +107,10 @@ public class UnityAdsManager : MonoBehaviour {
       interstitialAd.DestroyAd();
       interstitialAd = null;
     }
+#endif
   }
 
+#if !UNITY_WEBGL
   /// <summary>
   /// Waits for a privacy choice and ATT, then initializes ads.
   /// </summary>
@@ -202,4 +229,5 @@ public class UnityAdsManager : MonoBehaviour {
     return androidInterstitialAdUnitId;
 #endif
   }
+#endif
 }

@@ -236,7 +236,9 @@ public class GameManager : MonoBehaviour {
     HelpMessage.enabled = false;
     HelpMessage_Outline.enabled = false;
     GameOverScreen.enabled = true;
+#if !UNITY_WEBGL
     UnityAdsManager.IncrementDeathCountAndRunAd();
+#endif
   }
 
   // lets animation play out to transition to game

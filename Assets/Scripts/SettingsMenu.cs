@@ -85,7 +85,8 @@ public static class SettingsMenu {
 
   /// <summary>
   /// Creates the settings panel with volume sliders, the
-  /// controls toggle, and a Back button. canvas is the parent.
+  /// controls toggle, support, and a Back button. Mobile
+  /// also shows AD PRIVACY. canvas is the parent.
   /// arcadeFont labels the title and Back. toggleFont draws
   /// the controls row. onBack returns to the main menu.
   /// </summary>
@@ -137,15 +138,22 @@ public static class SettingsMenu {
         new Vector2(0f, -80f), new Vector2(620f, 72f),
         CycleControls, true);
 
+#if !UNITY_WEBGL
     SettingsUi.CreateButton(
         panel.transform, "AdsPrivacyButton", arcadeFont,
         "AD PRIVACY", 32, new Vector2(0.5f, 0.5f),
         new Vector2(0f, -170f), new Vector2(420f, 64f),
         () => AdsConsentUi.ShowFromSettings(canvas, arcadeFont),
         true);
+#endif
     SettingsUi.CreateButton(
         panel.transform, "SupportButton", arcadeFont, "SUPPORT",
-        32, new Vector2(0.5f, 0.5f), new Vector2(0f, -250f),
+        32, new Vector2(0.5f, 0.5f),
+#if UNITY_WEBGL
+        new Vector2(0f, -170f),
+#else
+        new Vector2(0f, -250f),
+#endif
         new Vector2(360f, 64f), PrivacyPolicyOpener.OpenSupport,
         true);
 

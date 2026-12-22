@@ -66,7 +66,9 @@ public class MainMenuManager : MonoBehaviour {
     SettingsMenu.Create(
         canvas, privacyFont, () => ShowMenu("Settings"),
         () => ShowMenu("Main"));
+#if !UNITY_WEBGL
     AdsConsentUi.EnsurePrompt(canvas, privacyFont);
+#endif
     TitleMark.Apply(canvas, privacyFont, carNames);
     AudioVolume.ApplyAll();
     ShowMenu("Main");
