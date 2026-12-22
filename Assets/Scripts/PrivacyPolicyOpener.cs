@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
 /// Opens the public privacy policy from the start menu.
@@ -28,62 +27,18 @@ public static class PrivacyPolicyOpener {
       return;
     }
 
-    GameObject buttonObject = new GameObject(
-        "PrivacyButton",
-        typeof(RectTransform),
-        typeof(CanvasRenderer),
-        typeof(Image),
-        typeof(Button));
-    buttonObject.transform.SetParent(parent, false);
-
-    RectTransform rect = buttonObject.GetComponent<RectTransform>();
-    rect.anchorMin = new Vector2(0.5f, 0f);
-    rect.anchorMax = new Vector2(0.5f, 0f);
-    rect.pivot = new Vector2(0.5f, 0f);
-    rect.anchoredPosition = new Vector2(0f, 132f);
-    rect.sizeDelta = new Vector2(460f, 48f);
-
-    Image image = buttonObject.GetComponent<Image>();
-    image.color = new Color(1f, 1f, 1f, 0f);
-
     if (font == null) {
       font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
     }
 
-    const int fontSize = 34;
-    SettingsUi.CreateLabel(
-        buttonObject.transform, "Text", font, "Privacy Policy",
-        fontSize, new Vector2(0.5f, 0.5f), Vector2.zero,
-        Vector2.zero, true);
-    StretchLabel(buttonObject.transform, "Text");
-    StretchLabel(buttonObject.transform, "TextOutline");
-    RectTransform outlineRect =
-        buttonObject.transform.Find("TextOutline") as RectTransform;
-    if (outlineRect != null) {
-      Vector2 shift = ArcadeText.OutlineShift(fontSize);
-      outlineRect.offsetMin = shift;
-      outlineRect.offsetMax = shift;
-    }
-
-    Button button = buttonObject.GetComponent<Button>();
-    button.targetGraphic = image;
-    button.onClick.AddListener(Open);
-    MenuFx.Bind(button);
-  }
-
-  /// <summary>
-  /// Stretches a named label to fill its button. parent is the
-  /// button transform. name is Text or TextOutline.
-  /// </summary>
-  private static void StretchLabel(Transform parent, string name) {
-    RectTransform rect = parent.Find(name) as RectTransform;
-    if (rect == null) {
-      return;
-    }
-    rect.anchorMin = Vector2.zero;
-    rect.anchorMax = Vector2.one;
-    rect.offsetMin = Vector2.zero;
-    rect.offsetMax = Vector2.zero;
+    GameObject buttonObject = SettingsUi.CreateButton(
+        parent, "PrivacyButton", font, "PRIVACY POLICY", 160,
+        new Vector2(0.5f, 0f), new Vector2(0f, 90f),
+        new Vector2(760f, 100f), Open, true);
+    MenuButtonStyle.MatchStart(buttonObject);
+    // Keep native arcade spacing so the label matches START.
+    SettingsUi.SetLabelText(
+        buttonObject.transform, "Text", "PRIVACY POLICY");
   }
 
   /// <summary>

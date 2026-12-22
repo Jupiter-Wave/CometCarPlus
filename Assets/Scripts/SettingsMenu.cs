@@ -77,10 +77,11 @@ public static class SettingsMenu {
       return;
     }
 
-    SettingsUi.CreateButton(
-        canvas, "SettingsButton", font, "SETTINGS", 36,
-        new Vector2(0.5f, 0f), new Vector2(0f, 200f),
-        new Vector2(240f, 52f), onOpen, true);
+    GameObject button = SettingsUi.CreateButton(
+        canvas, "SettingsButton", font, "SETTINGS", 160,
+        new Vector2(0.5f, 0f), new Vector2(0f, 195f),
+        new Vector2(360f, 100f), onOpen, true);
+    MenuButtonStyle.MatchStart(button);
   }
 
   /// <summary>

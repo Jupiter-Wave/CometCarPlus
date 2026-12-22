@@ -70,8 +70,8 @@ public static class SettingsUi {
     rect.sizeDelta = size;
 
     Image image = buttonObject.GetComponent<Image>();
-    image.color = new Color(1f, 1f, 1f, 0f);
-
+    image.color = Color.clear;
+    image.raycastTarget = true;
     CreateLabel(
         buttonObject.transform, "Text", font, label, fontSize,
         new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero,
@@ -90,6 +90,7 @@ public static class SettingsUi {
 
     Button button = buttonObject.GetComponent<Button>();
     button.targetGraphic = image;
+    button.transition = Selectable.Transition.None;
     button.onClick.AddListener(() => onClick());
     MenuFx.Bind(button);
     return buttonObject;
