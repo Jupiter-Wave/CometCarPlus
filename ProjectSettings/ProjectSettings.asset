@@ -186,8 +186,8 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.wixsite.edgarsanmartinjr.CometCar
-    iPhone: com.wixsite.edgarsanmartinjr.CometCar
+    Android: com.jupiterwave.CometCar
+    iPhone: com.jupiterwave.CometCar
   buildNumber:
     Standalone: 0
     VisionOS: 0

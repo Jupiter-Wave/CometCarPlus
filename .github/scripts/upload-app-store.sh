@@ -3,14 +3,29 @@
 # uploads it to App Store Connect with an API key.
 set -euo pipefail
 
-TEAM_ID="${APPLE_TEAM_ID:-T5842739KW}"
-BUNDLE_ID="${IOS_BUNDLE_ID:-com.wixsite.edgarsanmartinjr.CometCar}"
+SETTINGS="${GITHUB_WORKSPACE}/ProjectSettings/ProjectSettings.asset"
 BUILD_DIR="${GITHUB_WORKSPACE}/build/iOS"
 PROFILE_PATH="${RUNNER_TEMP}/cometcar.mobileprovision"
 ARCHIVE_PATH="${RUNNER_TEMP}/CometCar.xcarchive"
 EXPORT_DIR="${RUNNER_TEMP}/ipa"
 KEY_DIR="${HOME}/.appstoreconnect/private_keys"
 KEY_PATH="${KEY_DIR}/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8"
+
+# read_player_settings loads the iOS bundle ID and Apple team ID
+# from Unity Player Settings.
+read_player_settings() {
+  TEAM_ID="$(awk '/^  appleDeveloperTeamID:/ { print $2; exit }' \
+    "${SETTINGS}")"
+  BUNDLE_ID="$(awk '
+    /^  applicationIdentifier:/ { in_ids=1; next }
+    in_ids && /^    iPhone:/ { print $2; exit }
+    in_ids && /^  [^ ]/ { exit }
+  ' "${SETTINGS}")"
+  if [ -z "${TEAM_ID}" ] || [ -z "${BUNDLE_ID}" ]; then
+    echo "Player Settings are missing appleDeveloperTeamID or iPhone ID"
+    exit 1
+  fi
+}
 
 # decode_profile writes the provisioning profile and prints UUID and name.
 decode_profile() {
@@ -61,6 +76,7 @@ find_xcode_project() {
   echo "${project}"
 }
 
+read_player_settings
 decode_profile
 write_export_options
 PROJECT_PATH="$(find_xcode_project)"

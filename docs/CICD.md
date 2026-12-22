@@ -40,7 +40,10 @@ Optional `prod` environment variables:
 
 - `ITCH_TARGET`, `ITCH_CHANNEL`
 - `PLAY_TRACK` (`internal`, `alpha`, `beta`, `production`)
-- `APPLE_TEAM_ID`, `IOS_BUNDLE_ID`
+
+The Android package name, iOS bundle ID, and Apple team ID come from
+Unity Player Settings. Both stores currently use
+`com.jupiterwave.CometCar`.
 
 `PLAY_TRACK` defaults to `internal` until a production release has been
 promoted in Play Console. Set it to `production` when you want store

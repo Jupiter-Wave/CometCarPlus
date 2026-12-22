@@ -161,11 +161,25 @@ jobs:
             -buildNumber ${{ github.run_number }}
             -customBuildPath build/Android/CometCar.aab
 
+      - name: Read Android package name
+        id: package
+        run: |
+          package="$(awk '
+            /^  applicationIdentifier:/ { in_ids=1; next }
+            in_ids && /^    Android:/ { print $2; exit }
+            in_ids && /^  [^ ]/ { exit }
+          ' ProjectSettings/ProjectSettings.asset)"
+          if [ -z "$package" ]; then
+            echo "Android applicationIdentifier is missing"
+            exit 1
+          fi
+          echo "name=${package}" >> "$GITHUB_OUTPUT"
+
       - uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: >-
             ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.wixsite.edgarsanmartinjr.CometCar
+          packageName: ${{ steps.package.outputs.name }}
           releaseFiles: build/Android/CometCar.aab
           tracks: ${{ vars.PLAY_TRACK || 'internal' }}
           releaseName: ${{ github.ref_name }}
@@ -253,6 +267,4 @@ jobs:
             ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY_CONTENT: >-
             ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
-          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-          IOS_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID }}
         run: bash .github/scripts/upload-app-store.sh
