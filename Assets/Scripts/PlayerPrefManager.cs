@@ -45,26 +45,37 @@ public static class PlayerPrefManager {
 
   /// <summary>
   /// Saves the control scheme. scheme is Touch or Tilt.
-  /// Unknown values fall back to Touch.
+  /// Unknown values fall back to Touch. Web builds stay on
+  /// pointer steering and ignore Tilt.
   /// </summary>
   public static void SetControlScheme(string scheme) {
+#if UNITY_WEBGL
+    scheme = TouchScheme;
+#else
     if (scheme != TiltScheme) {
       scheme = TouchScheme;
     }
+#endif
     PlayerPrefs.SetString(ControlSchemeKey, scheme);
   }
 
   /// <summary>
-  /// Returns the saved control scheme, or Touch when none is stored.
+  /// Returns the saved control scheme, or Touch when none is
+  /// stored. Web builds always return Touch.
   /// </summary>
   public static string GetControlScheme() {
+#if UNITY_WEBGL
+    return TouchScheme;
+#else
     string scheme =
         PlayerPrefs.GetString(ControlSchemeKey, TouchScheme);
     return scheme == TiltScheme ? TiltScheme : TouchScheme;
+#endif
   }
 
   /// <summary>
   /// Returns true when tilt steering is the saved scheme.
+  /// Web builds always return false.
   /// </summary>
   public static bool UsesTilt() {
     return GetControlScheme() == TiltScheme;
@@ -72,9 +83,14 @@ public static class PlayerPrefManager {
 
   /// <summary>
   /// Switches between Touch and Tilt and saves the result.
+  /// Web builds keep pointer steering.
   /// </summary>
   public static void ToggleControlScheme() {
+#if UNITY_WEBGL
+    SetControlScheme(TouchScheme);
+#else
     SetControlScheme(UsesTilt() ? TouchScheme : TiltScheme);
+#endif
   }
 
   /// <summary>

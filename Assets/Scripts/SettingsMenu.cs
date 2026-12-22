@@ -85,10 +85,11 @@ public static class SettingsMenu {
 
   /// <summary>
   /// Creates the settings panel with volume sliders, the
-  /// controls toggle, support, and a Back button. Mobile
-  /// also shows AD PRIVACY. canvas is the parent.
-  /// arcadeFont labels the title and Back. toggleFont draws
-  /// the controls row. onBack returns to the main menu.
+  /// controls row, support, and a Back button. Web builds
+  /// show mouse controls. Mobile also shows AD PRIVACY.
+  /// canvas is the parent. arcadeFont labels the title and
+  /// Back. toggleFont draws the mobile controls row. onBack
+  /// returns to the main menu.
   /// </summary>
   private static void CreatePanel(
       Transform canvas, Font arcadeFont, Font toggleFont,
@@ -132,11 +133,18 @@ public static class SettingsMenu {
         new Vector2(0f, 10f), PlayerPrefManager.GetSfxVolume(),
         OnSfxChanged);
 
+#if UNITY_WEBGL
+    SettingsUi.CreateLabel(
+        panel.transform, "ControlsLabel", arcadeFont,
+        "MOUSE CONTROLS", 34, new Vector2(0.5f, 0.5f),
+        new Vector2(0f, -80f), new Vector2(620f, 72f), true);
+#else
     SettingsUi.CreateButton(
         panel.transform, "ControlsToggle", toggleFont,
         ToggleText(), 34, new Vector2(0.5f, 0.5f),
         new Vector2(0f, -80f), new Vector2(620f, 72f),
         CycleControls, true);
+#endif
 
 #if !UNITY_WEBGL
     SettingsUi.CreateButton(
@@ -163,6 +171,7 @@ public static class SettingsMenu {
         new Vector2(230f, 80f), onBack, true);
   }
 
+#if !UNITY_WEBGL
   /// <summary>
   /// Cycles Touch and Tilt, then updates the toggle label.
   /// </summary>
@@ -170,6 +179,7 @@ public static class SettingsMenu {
     PlayerPrefManager.ToggleControlScheme();
     RefreshToggleLabel();
   }
+#endif
 
   /// <summary>
   /// Saves music volume and applies it. value is 0 through 1.
@@ -199,7 +209,9 @@ public static class SettingsMenu {
 
     Transform toggle = panel.Find("ControlsToggle");
     if (toggle != null) {
+#if !UNITY_WEBGL
       SettingsUi.SetLabelText(toggle, "Text", ToggleText());
+#endif
     }
   }
 
@@ -218,6 +230,7 @@ public static class SettingsMenu {
         panel, "SfxSlider", PlayerPrefManager.GetSfxVolume());
   }
 
+#if !UNITY_WEBGL
   /// <summary>
   /// Returns the controls row for the saved scheme.
   /// </summary>
@@ -225,6 +238,7 @@ public static class SettingsMenu {
     string scheme = PlayerPrefManager.UsesTilt() ? "TILT" : "TOUCH";
     return "CONTROLS: < " + scheme + " >";
   }
+#endif
 
   /// <summary>
   /// Finds a start-menu child by name, including inactive
