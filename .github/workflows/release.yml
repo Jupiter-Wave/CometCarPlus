@@ -89,7 +89,6 @@ jobs:
           customParameters: >-
             -releaseVersion ${{ needs.prepare.outputs.version }}
             -buildNumber ${{ github.run_number }}
-            -customBuildPath build/WebGL
 
       - uses: remarkablegames/setup-butler@v3
 
@@ -161,6 +160,7 @@ jobs:
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
           targetPlatform: Android
+          buildName: CometCar
           androidExportType: androidAppBundle
           androidTargetSdkVersion: AndroidApiLevel36
           androidKeystoreName: user.keystore
@@ -172,7 +172,6 @@ jobs:
           customParameters: >-
             -releaseVersion ${{ needs.prepare.outputs.version }}
             -buildNumber ${{ github.run_number }}
-            -customBuildPath build/Android/CometCar.aab
 
       - name: Read Android package name
         id: package
@@ -264,7 +263,6 @@ jobs:
           customParameters: >-
             -releaseVersion ${{ needs.prepare.outputs.version }}
             -buildNumber ${{ github.run_number }}
-            -customBuildPath build/iOS
 
       - uses: apple-actions/import-codesign-certs@v3
         with:
