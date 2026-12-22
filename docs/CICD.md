@@ -62,6 +62,11 @@ land on the existing App Store page. Android uses
 promoted in Play Console. Set it to `production` when you want store
 releases to go live from the tag.
 
+## Web compression
+
+Keep Unity's **Decompression Fallback** on. itch.io serves `.br` files
+without Brotli encoding, which roughly doubles the first download.
+
 ## Build caches
 
 Both workflows build through `.github/actions/unity-build`. A tag run
