@@ -81,7 +81,7 @@ public static class SettingsMenu {
         canvas, "SettingsButton", font, "SETTINGS", 160,
         new Vector2(0.5f, 0f), new Vector2(0f, 205f),
         new Vector2(300f, 80f), onOpen, true);
-    MenuButtonStyle.Apply(button, 0.4f);
+    MenuButtonStyle.Apply(button, 0.36f);
   }
 
   /// <summary>
