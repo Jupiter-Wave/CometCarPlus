@@ -86,14 +86,14 @@ public static class TitleMark {
   private static Vector2 PlusPosition(Transform canvas) {
     RectTransform car = canvas.Find("RedCar") as RectTransform;
     if (car == null) {
-      return new Vector2(308f, -169f);
+      return new Vector2(308f, -183f);
     }
 
     float right = car.anchoredPosition.x
         + car.sizeDelta.x * (1f - car.pivot.x);
     float top = car.anchoredPosition.y
         + car.sizeDelta.y * (1f - car.pivot.y);
-    return new Vector2(right - 15f, top + 26f);
+    return new Vector2(right - 15f, top + 12f);
   }
 
   /// <summary>
