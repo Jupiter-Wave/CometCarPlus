@@ -70,14 +70,7 @@ jobs:
           fi
           exit "$missing"
 
-      - uses: actions/cache@v4
-        with:
-          path: Library
-          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**',
-            'ProjectSettings/**') }}
-          restore-keys: Library-WebGL-
-
-      - uses: game-ci/unity-builder@v6
+      - uses: ./.github/actions/unity-build
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -85,10 +78,8 @@ jobs:
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
           targetPlatform: WebGL
-          buildMethod: ReleaseBuild.Build
-          customParameters: >-
-            -releaseVersion ${{ needs.prepare.outputs.version }}
-            -buildNumber ${{ github.run_number }}
+          releaseVersion: ${{ needs.prepare.outputs.version }}
+          buildNumber: ${{ github.run_number }}
 
       - uses: remarkablegames/setup-butler@v3
 
@@ -145,14 +136,7 @@ jobs:
           fi
           exit "$missing"
 
-      - uses: actions/cache@v4
-        with:
-          path: Library
-          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**',
-            'ProjectSettings/**') }}
-          restore-keys: Library-Android-
-
-      - uses: game-ci/unity-builder@v6
+      - uses: ./.github/actions/unity-build
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -160,6 +144,8 @@ jobs:
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
           targetPlatform: Android
+          releaseVersion: ${{ needs.prepare.outputs.version }}
+          buildNumber: ${{ github.run_number }}
           buildName: CometCar
           androidExportType: androidAppBundle
           androidTargetSdkVersion: AndroidApiLevel36
@@ -168,10 +154,6 @@ jobs:
           androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
-          buildMethod: ReleaseBuild.Build
-          customParameters: >-
-            -releaseVersion ${{ needs.prepare.outputs.version }}
-            -buildNumber ${{ github.run_number }}
 
       - name: Read Android package name
         id: package
@@ -243,14 +225,7 @@ jobs:
           fi
           exit "$missing"
 
-      - uses: actions/cache@v4
-        with:
-          path: Library
-          key: Library-iOS-${{ hashFiles('Assets/**', 'Packages/**',
-            'ProjectSettings/**') }}
-          restore-keys: Library-iOS-
-
-      - uses: game-ci/unity-builder@v6
+      - uses: ./.github/actions/unity-build
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -258,11 +233,8 @@ jobs:
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
           targetPlatform: iOS
-          cacheUnityInstallationOnMac: true
-          buildMethod: ReleaseBuild.Build
-          customParameters: >-
-            -releaseVersion ${{ needs.prepare.outputs.version }}
-            -buildNumber ${{ github.run_number }}
+          releaseVersion: ${{ needs.prepare.outputs.version }}
+          buildNumber: ${{ github.run_number }}
 
       - uses: apple-actions/import-codesign-certs@v3
         with:

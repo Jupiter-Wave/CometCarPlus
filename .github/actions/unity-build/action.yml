@@ -1,0 +1,96 @@
+# Restores the Unity Library cache and builds one platform with GameCI.
+# Unity credentials are read from the env of the calling step.
+# Outputs the player under build/<targetPlatform>/.
+name: Unity build
+description: Cached GameCI build for one platform.
+
+inputs:
+  targetPlatform:
+    description: WebGL, Android, or iOS.
+    required: true
+  releaseVersion:
+    description: MAJOR.MINOR.PATCH player version.
+    required: true
+  buildNumber:
+    description: Positive integer store build number.
+    required: true
+  warm:
+    description: >-
+      'true' saves the Library cache and skips the build when the
+      exact cache already exists. Use only on the default branch.
+    default: 'false'
+  buildName:
+    description: Output file name without extension.
+    default: ''
+  androidExportType:
+    description: GameCI Android export type.
+    default: androidPackage
+  androidTargetSdkVersion:
+    description: Android target API level.
+    default: ''
+  androidKeystoreName:
+    description: Android keystore file name.
+    default: ''
+  androidKeystoreBase64:
+    description: Base64 Android keystore.
+    default: ''
+  androidKeystorePass:
+    description: Android keystore password.
+    default: ''
+  androidKeyaliasName:
+    description: Android key alias.
+    default: ''
+  androidKeyaliasPass:
+    description: Android key password.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    # A Library from another editor version must not be restored.
+    - name: Name the Library cache
+      id: cache-name
+      shell: bash
+      env:
+        PLATFORM: ${{ inputs.targetPlatform }}
+      run: |
+        version="$(awk '/^m_EditorVersion:/ { print $2 }' \
+          ProjectSettings/ProjectVersion.txt)"
+        echo "prefix=Library-${PLATFORM}-${version}-" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Library cache
+      id: library
+      uses: actions/cache/restore@v4
+      with:
+        path: Library
+        key: ${{ steps.cache-name.outputs.prefix }}${{ hashFiles('Assets/**',
+          'Packages/**', 'ProjectSettings/**') }}
+        restore-keys: ${{ steps.cache-name.outputs.prefix }}
+
+    - uses: game-ci/unity-builder@v6
+      if: >-
+        inputs.warm != 'true' || steps.library.outputs.cache-hit != 'true'
+      with:
+        targetPlatform: ${{ inputs.targetPlatform }}
+        buildName: ${{ inputs.buildName }}
+        buildMethod: ReleaseBuild.Build
+        customParameters: >-
+          -releaseVersion ${{ inputs.releaseVersion }}
+          -buildNumber ${{ inputs.buildNumber }}
+        cacheUnityInstallationOnMac: ${{ inputs.targetPlatform == 'iOS' }}
+        androidExportType: ${{ inputs.androidExportType }}
+        androidTargetSdkVersion: ${{ inputs.androidTargetSdkVersion }}
+        androidKeystoreName: ${{ inputs.androidKeystoreName }}
+        androidKeystoreBase64: ${{ inputs.androidKeystoreBase64 }}
+        androidKeystorePass: ${{ inputs.androidKeystorePass }}
+        androidKeyaliasName: ${{ inputs.androidKeyaliasName }}
+        androidKeyaliasPass: ${{ inputs.androidKeyaliasPass }}
+
+    # Save under the key computed before Unity touched the project.
+    - name: Save Library cache
+      if: >-
+        inputs.warm == 'true' && steps.library.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: Library
+        key: ${{ steps.library.outputs.cache-primary-key }}

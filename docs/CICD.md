@@ -62,9 +62,38 @@ land on the existing App Store page. Android uses
 promoted in Play Console. Set it to `production` when you want store
 releases to go live from the tag.
 
+## Build caches
+
+Both workflows build through `.github/actions/unity-build`. A tag run
+cannot read caches written by another tag, so
+`.github/workflows/warm-cache.yml` builds WebGL and iOS on `master`
+and saves their Unity `Library` folders there. Tag runs only restore.
+
+The warm-up runs when game files change on `master`, every five days
+(GitHub drops caches unread for seven), and on demand:
+
+```bash
+gh workflow run warm-cache.yml
+```
+
+It uses the `ci-cache` environment, which allows only `master`. Add
+`UNITY_EMAIL`, `UNITY_PASSWORD`, and `UNITY_LICENSE` (or
+`UNITY_SERIAL`) there. Keep store and signing secrets on `prod`.
+Until those secrets exist, the warm-up skips with a warning.
+
+```bash
+gh secret set UNITY_EMAIL --env ci-cache
+gh secret set UNITY_PASSWORD --env ci-cache
+gh secret set UNITY_LICENSE --env ci-cache < Unity_lic.ulf
+```
+
+Let the warm-up finish before pushing a tag. A warm tag run logs
+`Cache restored`. Add Android to the warm-up matrix when the Play
+Store job is turned on.
+
 ## Secrets
 
-Store every credential as a secret on the `prod` environment.
+Store release credentials as secrets on the `prod` environment.
 
 ### Unity
 

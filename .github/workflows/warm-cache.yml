@@ -1,0 +1,78 @@
+name: Warm Unity cache
+
+# Tag runs cannot read caches written by other tags. They can read
+# caches written on master, so build and save them here.
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/actions/unity-build/**"
+      - ".github/workflows/warm-cache.yml"
+  schedule:
+    # GitHub drops caches that go unread for 7 days.
+    - cron: "0 9 */5 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warm-cache
+  cancel-in-progress: false
+
+jobs:
+  warm:
+    name: Warm ${{ matrix.platform }}
+    if: github.ref == 'refs/heads/master'
+    runs-on: ${{ matrix.runner }}
+    # Holds only Unity credentials and allows only master.
+    environment: ci-cache
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Add Android here when the Play Store job is turned on.
+          - platform: WebGL
+            runner: ubuntu-latest
+          - platform: iOS
+            runner: macos-latest
+    steps:
+      - name: Check ci-cache secrets
+        id: secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          ready=true
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            ready=false
+          fi
+          if [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ]; then
+            ready=false
+          fi
+          if [ "$ready" = false ]; then
+            echo "::warning::Add Unity secrets to ci-cache to warm caches"
+          fi
+          echo "ready=${ready}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
+
+      - uses: ./.github/actions/unity-build
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          targetPlatform: ${{ matrix.platform }}
+          releaseVersion: 0.0.0
+          buildNumber: ${{ github.run_number }}
+          warm: 'true'
