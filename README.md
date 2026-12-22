@@ -36,6 +36,7 @@ dodge falling meteors, and chase a high score. Higher scores unlock more cars.
 
 ## Release
 
-Push a version tag such as `v1.0.0` to build and deploy to itch.io,
-the Play Store, and App Store Connect. Setup, environment secrets, and
-store prerequisites are in [docs/CICD.md](docs/CICD.md).
+Push a version tag such as `v2.0.0` to build and deploy to itch.io
+and App Store Connect. Play Store deploys stay paused until that
+account is reinstated. Setup, environment secrets, and store
+prerequisites are in [docs/CICD.md](docs/CICD.md).

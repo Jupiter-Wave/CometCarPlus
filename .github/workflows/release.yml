@@ -97,6 +97,8 @@ jobs:
   play-store:
     name: Build and publish to Play Store
     needs: prepare
+    # Play stays off until the developer account is reinstated.
+    if: false
     runs-on: ubuntu-latest
     environment:
       name: prod

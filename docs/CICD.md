@@ -1,8 +1,9 @@
 # Release pipeline
 
-Pushing a version tag such as `v1.2.3` starts
+Pushing a version tag such as `v2.0.0` starts
 `.github/workflows/release.yml`. The workflow builds WebGL, Android,
-and iOS, then deploys to itch.io, Google Play, and App Store Connect.
+and iOS, then deploys to itch.io and App Store Connect. Play Store
+uploads stay off until the Play developer account is reinstated.
 
 Jobs only run for tags that match `v*.*.*`. Each deploy job uses the
 `prod` GitHub environment, whose deployment rule allows tags named
@@ -12,19 +13,21 @@ pull-request runs.
 ## Cut a release
 
 1. Add the environment secrets listed below.
-2. Create the itch.io page, Play Console app, and App Store Connect app
-   if they do not exist yet.
-3. Upload the first Android App Bundle by hand. Play requires that
-   before the API can publish later builds.
+2. Create the itch.io page if it does not exist yet. Use the existing
+   App Store Connect app for `com.jupiterwave.CometCar`. Play Console
+   setup can wait until the account is back.
+3. After Play is reinstated, upload the first Android App Bundle by
+   hand, then remove `if: false` from the `play-store` job.
 4. Tag the commit and push the tag:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v2.0.0
+git push origin v2.0.0
 ```
 
-The tag becomes the player version (`1.0.0`). The GitHub run number
-becomes the Android `versionCode` and iOS build number.
+The first Plus release starts at `v2.0.0`. The tag becomes the player
+version (`2.0.0`). The GitHub run number becomes the Android
+`versionCode` and iOS build number.
 
 ## Environment
 
@@ -33,7 +36,7 @@ All three deploys use the `prod` environment.
 | Destination | Default target |
 | --- | --- |
 | itch.io HTML5 channel | `jupiter-wave/comet-car:html5` |
-| Google Play | `internal` track |
+| Google Play | paused in the workflow |
 | App Store Connect | uploaded build, not submitted |
 
 Optional `prod` environment variables:
@@ -42,8 +45,9 @@ Optional `prod` environment variables:
 - `PLAY_TRACK` (`internal`, `alpha`, `beta`, `production`)
 
 The Android package name, iOS bundle ID, and Apple team ID come from
-Unity Player Settings. Both stores currently use
-`com.jupiterwave.CometCar`.
+Unity Player Settings. iOS uses `com.jupiterwave.CometCar` so uploads
+land on the existing App Store page. Android uses
+`com.jupiterwave.CometCarPlus`.
 
 `PLAY_TRACK` defaults to `internal` until a production release has been
 promoted in Play Console. Set it to `production` when you want store
@@ -107,5 +111,7 @@ https://game.ci/docs/github/deployment/android/
 Create a Team API key with App Manager access. Docs:
 https://docs.fastlane.tools/app-store-connect-api/
 
-The uploaded iOS build appears in App Store Connect for TestFlight and
-review. Submitting the version for App Review stays a manual step.
+The provisioning profile must be an App Store profile for
+`com.jupiterwave.CometCar`. The uploaded iOS build appears on that
+existing App Store Connect app for TestFlight and review. Submitting
+the version for App Review stays a manual step.
