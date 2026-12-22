@@ -33,9 +33,9 @@ public static class PrivacyPolicyOpener {
 
     GameObject buttonObject = SettingsUi.CreateButton(
         parent, "PrivacyButton", font, "PRIVACY POLICY", 160,
-        new Vector2(0.5f, 0f), new Vector2(0f, 90f),
-        new Vector2(760f, 100f), Open, true);
-    MenuButtonStyle.MatchStart(buttonObject);
+        new Vector2(0.5f, 0f), new Vector2(0f, 112f),
+        new Vector2(620f, 72f), Open, true);
+    MenuButtonStyle.Apply(buttonObject, 0.32f);
     // Keep native arcade spacing so the label matches START.
     SettingsUi.SetLabelText(
         buttonObject.transform, "Text", "PRIVACY POLICY");
