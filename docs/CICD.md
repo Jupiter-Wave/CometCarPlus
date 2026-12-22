@@ -1,14 +1,15 @@
 # Release pipeline
 
-Pushing a version tag such as `v2.0.0` starts
-`.github/workflows/release.yml`. The workflow builds WebGL, Android,
-and iOS, then deploys to itch.io and App Store Connect. Play Store
+Pushing a version tag starts `.github/workflows/release.yml`.
+A full tag such as `v2.0.0` builds WebGL, Android, and iOS, then
+deploys to itch.io and App Store Connect. A web tag such as
+`v2.0.0-web` builds WebGL and deploys only to itch.io. Play Store
 uploads stay off until the Play developer account is reinstated.
 
-Jobs only run for tags that match `v*.*.*`. Each deploy job uses the
-`prod` GitHub environment, whose deployment rule allows tags named
-`v*` only. Environment secrets stay unavailable to branch and
-pull-request runs.
+Jobs run for tags that match `v*.*.*` or `v*.*.*-web`. Each deploy
+job uses the `prod` GitHub environment, whose deployment rule allows
+tags named `v*` only. Environment secrets stay unavailable to branch
+and pull-request runs.
 
 ## Cut a release
 
@@ -18,15 +19,16 @@ pull-request runs.
    setup can wait until the account is back.
 3. After Play is reinstated, upload the first Android App Bundle by
    hand, then remove `if: false` from the `play-store` job.
-4. Tag the commit and push the tag:
+4. Tag the commit and push the tag. Use `v2.0.0-web` for itch.io
+   only, or `v2.0.0` for itch.io plus the mobile stores:
 
 ```bash
-git tag v2.0.0
-git push origin v2.0.0
+git tag v2.0.0-web
+git push origin v2.0.0-web
 ```
 
-The first Plus release starts at `v2.0.0`. The tag becomes the player
-version (`2.0.0`). The GitHub run number becomes the Android
+The first Plus release starts at `v2.0.0`. Both tag forms set the
+player version to `2.0.0`. The GitHub run number becomes the Android
 `versionCode` and iOS build number.
 
 ## Environment

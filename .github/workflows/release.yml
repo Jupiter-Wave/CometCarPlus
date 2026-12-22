@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*.*.*"
+      - "v*.*.*-web"
 
 permissions:
   contents: read
@@ -18,16 +19,25 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.tag.outputs.version }}
+      web_only: ${{ steps.tag.outputs.web_only }}
     steps:
-      - name: Require vMAJOR.MINOR.PATCH
+      - name: Require vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-web
         id: tag
         run: |
           tag="${GITHUB_REF_NAME}"
-          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Tag must look like v1.2.3, got: $tag"
+          web_only=false
+          if [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-web$ ]]; then
+            web_only=true
+            version="${tag#v}"
+            version="${version%-web}"
+          elif [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            version="${tag#v}"
+          else
+            echo "Tag must look like v1.2.3 or v1.2.3-web, got: $tag"
             exit 1
           fi
-          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "web_only=${web_only}" >> "$GITHUB_OUTPUT"
 
   itch:
     name: Build and publish to itch.io
@@ -98,6 +108,7 @@ jobs:
     name: Build and publish to Play Store
     needs: prepare
     # Play stays off until the developer account is reinstated.
+    # After that, use: needs.prepare.outputs.web_only != 'true'
     if: false
     runs-on: ubuntu-latest
     environment:
@@ -190,6 +201,7 @@ jobs:
   app-store:
     name: Build and publish to App Store
     needs: prepare
+    if: needs.prepare.outputs.web_only != 'true'
     runs-on: macos-latest
     environment:
       name: prod
