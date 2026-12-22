@@ -36,7 +36,8 @@ dodge falling meteors, and chase a high score. Higher scores unlock more cars.
 
 ## Release
 
-Push `v2.0.0-web` to build and deploy only to itch.io. Push
-`v2.0.0` to also build for App Store Connect. Play Store deploys
-stay paused until that account is reinstated. Setup, environment
-secrets, and store prerequisites are in [docs/CICD.md](docs/CICD.md).
+Push `v2.0.1-web` to build and deploy only to itch.io. Push
+`v2.0.2` to also build for App Store Connect. Web and mobile share
+one version line. Play Store deploys stay paused until that account
+is reinstated. Setup, environment secrets, and store prerequisites
+are in [docs/CICD.md](docs/CICD.md).
