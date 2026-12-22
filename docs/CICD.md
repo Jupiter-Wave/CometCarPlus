@@ -41,6 +41,10 @@ All three deploys use the `prod` environment.
 | Google Play | paused in the workflow |
 | App Store Connect | uploaded build, not submitted |
 
+On the itch Edit game page, set Embed in page to **405 × 720**.
+Turn Mobile friendly on. Desktop pages then show the full portrait
+game without clipping START. Phone browsers still launch fullscreen.
+
 Optional `prod` environment variables:
 
 - `ITCH_TARGET`, `ITCH_CHANNEL`

@@ -110,6 +110,9 @@ public class MenuFx : MonoBehaviour,
       return;
     }
     Play(true);
+    if (!isActiveAndEnabled) {
+      return;
+    }
     StopAllCoroutines();
     StartCoroutine(Punch());
   }
