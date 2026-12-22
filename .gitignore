@@ -31,7 +31,15 @@ sysinfo.txt
 
 # Builds
 *.apk
+*.aab
 *.unitypackage
+
+# Store signing material
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+google-play-service-account.json
 
 # macOS Finder metadata
 .DS_Store

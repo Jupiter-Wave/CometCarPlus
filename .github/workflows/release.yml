@@ -1,0 +1,258 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Validate version tag
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - name: Require vMAJOR.MINOR.PATCH
+        id: tag
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag must look like v1.2.3, got: $tag"
+            exit 1
+          fi
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+  itch:
+    name: Build and publish to itch.io
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment:
+      name: itch
+      url: https://jupiter-wave.itch.io/comet-car
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check itch environment secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          missing=0
+          for name in UNITY_EMAIL UNITY_PASSWORD BUTLER_API_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "Missing itch environment secret: $name"
+              missing=1
+            fi
+          done
+          if [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ]; then
+            echo "Set UNITY_LICENSE or UNITY_SERIAL on the itch environment"
+            missing=1
+          fi
+          exit "$missing"
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**',
+            'ProjectSettings/**') }}
+          restore-keys: Library-WebGL-
+
+      - uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          targetPlatform: WebGL
+          buildMethod: ReleaseBuild.Build
+          customParameters: >-
+            -releaseVersion ${{ needs.prepare.outputs.version }}
+            -buildNumber ${{ github.run_number }}
+            -customBuildPath build/WebGL
+
+      - uses: remarkablegames/setup-butler@v3
+
+      - name: Push WebGL build to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+          ITCH_CHANNEL: ${{ vars.ITCH_CHANNEL }}
+        run: |
+          target="${ITCH_TARGET:-jupiter-wave/comet-car}"
+          channel="${ITCH_CHANNEL:-html5}"
+          butler push build/WebGL "${target}:${channel}" \
+            --userversion "${{ needs.prepare.outputs.version }}"
+
+  play-store:
+    name: Build and publish to Play Store
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment:
+      name: play-store
+      url: https://play.google.com/console
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Play Store environment secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          ANDROID_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: >-
+            ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          missing=0
+          for name in UNITY_EMAIL UNITY_PASSWORD \
+            ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASS \
+            ANDROID_KEYALIAS_NAME ANDROID_KEYALIAS_PASS \
+            GOOGLE_PLAY_SERVICE_ACCOUNT_JSON; do
+            if [ -z "${!name}" ]; then
+              echo "Missing play-store environment secret: $name"
+              missing=1
+            fi
+          done
+          if [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ]; then
+            echo "Set UNITY_LICENSE or UNITY_SERIAL on play-store"
+            missing=1
+          fi
+          exit "$missing"
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**',
+            'ProjectSettings/**') }}
+          restore-keys: Library-Android-
+
+      - uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          targetPlatform: Android
+          androidExportType: androidAppBundle
+          androidTargetSdkVersion: AndroidApiLevel36
+          androidKeystoreName: user.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+          buildMethod: ReleaseBuild.Build
+          customParameters: >-
+            -releaseVersion ${{ needs.prepare.outputs.version }}
+            -buildNumber ${{ github.run_number }}
+            -customBuildPath build/Android/CometCar.aab
+
+      - uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: >-
+            ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.wixsite.edgarsanmartinjr.CometCar
+          releaseFiles: build/Android/CometCar.aab
+          tracks: ${{ vars.PLAY_TRACK || 'internal' }}
+          releaseName: ${{ github.ref_name }}
+          status: completed
+
+  app-store:
+    name: Build and publish to App Store
+    needs: prepare
+    runs-on: macos-latest
+    environment:
+      name: app-store
+      url: https://appstoreconnect.apple.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check App Store environment secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: >-
+            ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          APP_STORE_CONNECT_API_KEY_ID: >-
+            ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: >-
+            ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_CONTENT: >-
+            ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+        run: |
+          missing=0
+          for name in UNITY_EMAIL UNITY_PASSWORD \
+            IOS_CERTIFICATE_BASE64 IOS_CERTIFICATE_PASSWORD \
+            IOS_PROVISIONING_PROFILE_BASE64 \
+            APP_STORE_CONNECT_API_KEY_ID \
+            APP_STORE_CONNECT_ISSUER_ID \
+            APP_STORE_CONNECT_API_KEY_CONTENT; do
+            if [ -z "${!name}" ]; then
+              echo "Missing app-store environment secret: $name"
+              missing=1
+            fi
+          done
+          if [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ]; then
+            echo "Set UNITY_LICENSE or UNITY_SERIAL on app-store"
+            missing=1
+          fi
+          exit "$missing"
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-iOS-${{ hashFiles('Assets/**', 'Packages/**',
+            'ProjectSettings/**') }}
+          restore-keys: Library-iOS-
+
+      - uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          targetPlatform: iOS
+          cacheUnityInstallationOnMac: true
+          buildMethod: ReleaseBuild.Build
+          customParameters: >-
+            -releaseVersion ${{ needs.prepare.outputs.version }}
+            -buildNumber ${{ github.run_number }}
+            -customBuildPath build/iOS
+
+      - uses: apple-actions/import-codesign-certs@v3
+        with:
+          p12-file-base64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          p12-password: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+
+      - name: Archive, export, and upload IPA
+        env:
+          IOS_PROVISIONING_PROFILE_BASE64: >-
+            ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          APP_STORE_CONNECT_API_KEY_ID: >-
+            ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: >-
+            ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_CONTENT: >-
+            ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          IOS_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID }}
+        run: bash .github/scripts/upload-app-store.sh

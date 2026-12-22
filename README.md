@@ -33,3 +33,9 @@ dodge falling meteors, and chase a high score. Higher scores unlock more cars.
    Drag with the mouse, or use Device Simulator, Unity Remote, or a
    device for touch.
 5. Build from **File > Build Profiles**.
+
+## Release
+
+Push a version tag such as `v1.0.0` to build and deploy to itch.io,
+the Play Store, and App Store Connect. Setup, environment secrets, and
+store prerequisites are in [docs/CICD.md](docs/CICD.md).
