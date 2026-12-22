@@ -64,7 +64,9 @@ public class UnityAdsManager : MonoBehaviour {
 
   void Awake() {
 #if UNITY_WEBGL
-    Destroy(gameObject);
+    // This object also holds the background music, so only
+    // remove the ads component.
+    Destroy(this);
     return;
 #else
     if (instance != null && instance != this) {
