@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.Services.LevelPlay;
 using UnityEngine;
 
@@ -16,11 +17,12 @@ public class UnityAdsManager : MonoBehaviour {
   private static UnityAdsManager instance;
   private LevelPlayInterstitialAd interstitialAd;
   private int deathCount;
+  private bool initialized;
   private const int DeathsPerAd = 3;
 
   /// <summary>
-  /// Called after player death. Shows an interstitial every few deaths
-  /// when LevelPlay has a loaded ad ready.
+  /// Called after player death. Shows an interstitial every few
+  /// deaths when LevelPlay has a loaded ad ready.
   /// </summary>
   public static void IncrementDeathCountAndRunAd() {
     if (instance == null) {
@@ -35,33 +37,42 @@ public class UnityAdsManager : MonoBehaviour {
     instance.ShowInterstitialIfReady();
   }
 
-  void Awake() {
-    instance = this;
+  /// <summary>
+  /// Pushes the saved consent flags into LevelPlay. Safe to
+  /// call before or after SDK initialization.
+  /// </summary>
+  public static void ApplyPrivacySettings() {
+    bool personalized = AdsConsent.AllowsPersonalized();
+    LevelPlayPrivacySettings.SetCOPPA(false);
+    LevelPlayPrivacySettings.SetGDPRConsent(personalized);
+    LevelPlayPrivacySettings.SetCCPA(
+        AdsConsent.IsDoNotSell() || !personalized);
   }
 
-  void Start() {
-    string appKey = GetAppKey();
-    if (string.IsNullOrEmpty(appKey) ||
-        string.IsNullOrEmpty(GetInterstitialAdUnitId())) {
-      Debug.LogWarning(
-          "LevelPlay App Key or interstitial ad unit ID is missing.");
+  void Awake() {
+    if (instance != null && instance != this) {
+      Destroy(gameObject);
       return;
     }
 
-    if (isTestAd) {
-      LevelPlay.SetMetaData("is_test_suite", "enable");
+    instance = this;
+    DontDestroyOnLoad(gameObject);
+  }
+
+  void Start() {
+    if (instance != this) {
+      return;
     }
 
-    LevelPlay.OnInitSuccess += OnInitSuccess;
-    LevelPlay.OnInitFailed += OnInitFailed;
-    LevelPlay.Init(appKey);
+    StartCoroutine(StartAdsWhenReady());
   }
 
   void OnDestroy() {
-    if (instance == this) {
-      instance = null;
+    if (instance != this) {
+      return;
     }
 
+    instance = null;
     LevelPlay.OnInitSuccess -= OnInitSuccess;
     LevelPlay.OnInitFailed -= OnInitFailed;
 
@@ -74,22 +85,53 @@ public class UnityAdsManager : MonoBehaviour {
   }
 
   /// <summary>
-  /// Creates and loads the interstitial after LevelPlay initializes.
-  /// config is the SDK initialization result.
+  /// Waits for a privacy choice and ATT, then initializes ads.
+  /// </summary>
+  private IEnumerator StartAdsWhenReady() {
+    string appKey = GetAppKey();
+    if (string.IsNullOrEmpty(appKey) ||
+        string.IsNullOrEmpty(GetInterstitialAdUnitId())) {
+      Debug.LogWarning(
+          "LevelPlay App Key or interstitial ad unit ID is missing.");
+      yield break;
+    }
+
+    while (!AdsConsent.HasDecision()) {
+      yield return null;
+    }
+
+    ApplyPrivacySettings();
+    yield return AttPermission.RequestIfNeeded();
+
+    if (ShouldUseTestAds()) {
+      LevelPlay.SetMetaData("is_test_suite", "enable");
+    }
+
+    LevelPlay.OnInitSuccess += OnInitSuccess;
+    LevelPlay.OnInitFailed += OnInitFailed;
+    LevelPlay.Init(appKey);
+  }
+
+  /// <summary>
+  /// Creates and loads the interstitial after LevelPlay
+  /// initializes. config is the SDK initialization result.
   /// </summary>
   void OnInitSuccess(LevelPlayConfiguration config) {
-    interstitialAd = new LevelPlayInterstitialAd(GetInterstitialAdUnitId());
+    initialized = true;
+    interstitialAd =
+        new LevelPlayInterstitialAd(GetInterstitialAdUnitId());
     interstitialAd.OnAdClosed += OnAdClosed;
     interstitialAd.OnAdDisplayFailed += OnAdDisplayFailed;
     interstitialAd.LoadAd();
 
-    if (isTestAd) {
+    if (ShouldUseTestAds()) {
       LevelPlay.LaunchTestSuite();
     }
   }
 
   /// <summary>
-  /// Logs a LevelPlay initialization failure. error describes the cause.
+  /// Logs a LevelPlay initialization failure. error describes
+  /// the cause.
   /// </summary>
   void OnInitFailed(LevelPlayInitError error) {
     Debug.LogWarning("LevelPlay failed to initialize: " + error);
@@ -106,11 +148,13 @@ public class UnityAdsManager : MonoBehaviour {
   }
 
   /// <summary>
-  /// Reloads after a failed interstitial display. adInfo and error
-  /// describe the failed show attempt.
+  /// Reloads after a failed interstitial display. adInfo and
+  /// error describe the failed show attempt.
   /// </summary>
-  void OnAdDisplayFailed(LevelPlayAdInfo adInfo, LevelPlayAdError error) {
-    Debug.LogWarning("LevelPlay interstitial failed to display: " + error);
+  void OnAdDisplayFailed(
+      LevelPlayAdInfo adInfo, LevelPlayAdError error) {
+    Debug.LogWarning(
+        "LevelPlay interstitial failed to display: " + error);
     if (interstitialAd != null) {
       interstitialAd.LoadAd();
     }
@@ -120,9 +164,20 @@ public class UnityAdsManager : MonoBehaviour {
   /// Shows the interstitial when LevelPlay reports it is ready.
   /// </summary>
   void ShowInterstitialIfReady() {
+    if (!initialized) {
+      return;
+    }
+
     if (interstitialAd != null && interstitialAd.IsAdReady()) {
       interstitialAd.ShowAd();
     }
+  }
+
+  /// <summary>
+  /// Returns true only for editor or development test ads.
+  /// </summary>
+  bool ShouldUseTestAds() {
+    return isTestAd && (Debug.isDebugBuild || Application.isEditor);
   }
 
   /// <summary>
@@ -137,7 +192,8 @@ public class UnityAdsManager : MonoBehaviour {
   }
 
   /// <summary>
-  /// Returns the interstitial ad unit ID for the current platform.
+  /// Returns the interstitial ad unit ID for the current
+  /// platform.
   /// </summary>
   string GetInterstitialAdUnitId() {
 #if UNITY_IOS

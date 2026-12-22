@@ -6,8 +6,8 @@ using UnityEditor.iOS.Xcode;
 #endif
 
 /// <summary>
-/// Adds SafariServices and the motion usage string for iOS
-/// player builds.
+/// Adds SafariServices, ATT, and the motion usage string for
+/// iOS player builds.
 /// </summary>
 public static class IosSafariViewPostProcess {
   /// <summary>
@@ -33,6 +33,11 @@ public static class IosSafariViewPostProcess {
         mainTarget, "SafariServices.framework", false);
     project.AddFrameworkToProject(
         frameworkTarget, "SafariServices.framework", false);
+    project.AddFrameworkToProject(
+        mainTarget, "AppTrackingTransparency.framework", false);
+    project.AddFrameworkToProject(
+        frameworkTarget, "AppTrackingTransparency.framework",
+        false);
     project.WriteToFile(projectPath);
 
     string plistPath = Path.Combine(pathToBuiltProject, "Info.plist");
@@ -41,6 +46,9 @@ public static class IosSafariViewPostProcess {
     plist.root.SetString(
         "NSMotionUsageDescription",
         "Motion is used to steer the car when tilt controls are on.");
+    plist.root.SetString(
+        "NSUserTrackingUsageDescription",
+        "This identifier is used to show more relevant ads.");
     plist.WriteToFile(plistPath);
 #endif
   }

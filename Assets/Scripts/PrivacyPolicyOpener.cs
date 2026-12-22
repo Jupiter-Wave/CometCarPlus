@@ -10,6 +10,8 @@ using UnityEngine.UI;
 public static class PrivacyPolicyOpener {
   public const string PrivacyPolicyUrl =
       "https://jupiter-wave.com/privacy/";
+  public const string SupportUrl =
+      "https://jupiter-wave.com/#contact";
 
 #if UNITY_IOS && !UNITY_EDITOR
   [DllImport("__Internal")]
@@ -88,10 +90,25 @@ public static class PrivacyPolicyOpener {
   /// Opens the privacy policy URL in a user-verifiable browser view.
   /// </summary>
   public static void Open() {
+    OpenUrl(PrivacyPolicyUrl);
+  }
+
+  /// <summary>
+  /// Opens the studio contact form so players can reach support.
+  /// </summary>
+  public static void OpenSupport() {
+    OpenUrl(SupportUrl);
+  }
+
+  /// <summary>
+  /// Opens url in a user-verifiable browser view. url is an
+  /// https address.
+  /// </summary>
+  public static void OpenUrl(string url) {
 #if UNITY_IOS && !UNITY_EDITOR
-    CometCarOpenSafariView(PrivacyPolicyUrl);
+    CometCarOpenSafariView(url);
 #else
-    Application.OpenURL(PrivacyPolicyUrl);
+    Application.OpenURL(url);
 #endif
   }
 }

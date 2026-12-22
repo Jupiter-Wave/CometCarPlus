@@ -4210,7 +4210,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 931c1a2215fd24fc8830247b2fe5259d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  isTestAd: 1
+  isTestAd: 0
   iosAppKey: 
   androidAppKey: 
   iosInterstitialAdUnitId: 

@@ -138,6 +138,18 @@ public static class SettingsMenu {
         CycleControls, true);
 
     SettingsUi.CreateButton(
+        panel.transform, "AdsPrivacyButton", arcadeFont,
+        "AD PRIVACY", 32, new Vector2(0.5f, 0.5f),
+        new Vector2(0f, -170f), new Vector2(420f, 64f),
+        () => AdsConsentUi.ShowFromSettings(canvas, arcadeFont),
+        true);
+    SettingsUi.CreateButton(
+        panel.transform, "SupportButton", arcadeFont, "SUPPORT",
+        32, new Vector2(0.5f, 0.5f), new Vector2(0f, -250f),
+        new Vector2(360f, 64f), PrivacyPolicyOpener.OpenSupport,
+        true);
+
+    SettingsUi.CreateButton(
         panel.transform, "SettingsBackButton", arcadeFont, "BACK",
         40, new Vector2(0.5f, 0f), new Vector2(0f, 145f),
         new Vector2(230f, 80f), onBack, true);
