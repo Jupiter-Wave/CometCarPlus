@@ -79,7 +79,7 @@ public static class SettingsMenu {
 
     GameObject button = SettingsUi.CreateButton(
         canvas, "SettingsButton", font, "SETTINGS", 160,
-        new Vector2(0.5f, 0f), new Vector2(0f, 205f),
+        new Vector2(0.5f, 0f), new Vector2(0f, 220f),
         new Vector2(300f, 80f), onOpen, true);
     MenuButtonStyle.Apply(button, 0.36f);
   }

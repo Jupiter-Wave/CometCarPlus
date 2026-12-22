@@ -74,6 +74,7 @@ public static class TitleMark {
         badge.transform, "Plus", font, "PLUS", 32,
         new Vector2(0.5f, 0.5f), Vector2.zero,
         new Vector2(180f, 64f), true);
+    badge.AddComponent<PlusPulse>();
     PlaceAboveCar(canvas, badge.transform);
   }
 
@@ -85,14 +86,14 @@ public static class TitleMark {
   private static Vector2 PlusPosition(Transform canvas) {
     RectTransform car = canvas.Find("RedCar") as RectTransform;
     if (car == null) {
-      return new Vector2(308f, -142f);
+      return new Vector2(308f, -169f);
     }
 
     float right = car.anchoredPosition.x
         + car.sizeDelta.x * (1f - car.pivot.x);
     float top = car.anchoredPosition.y
         + car.sizeDelta.y * (1f - car.pivot.y);
-    return new Vector2(right - 15f, top + 52f);
+    return new Vector2(right - 15f, top + 26f);
   }
 
   /// <summary>
