@@ -4,9 +4,10 @@ Pushing a version tag such as `v1.2.3` starts
 `.github/workflows/release.yml`. The workflow builds WebGL, Android,
 and iOS, then deploys to itch.io, Google Play, and App Store Connect.
 
-Jobs only run for tags that match `v*.*.*`. Each deploy job also uses a
-GitHub environment whose deployment rule allows tags named `v*` only.
-Environment secrets stay unavailable to branch and pull-request runs.
+Jobs only run for tags that match `v*.*.*`. Each deploy job uses the
+`prod` GitHub environment, whose deployment rule allows tags named
+`v*` only. Environment secrets stay unavailable to branch and
+pull-request runs.
 
 ## Cut a release
 
@@ -25,19 +26,21 @@ git push origin v1.0.0
 The tag becomes the player version (`1.0.0`). The GitHub run number
 becomes the Android `versionCode` and iOS build number.
 
-## Environments
+## Environment
 
-| Environment | Destination | Default target |
-| --- | --- | --- |
-| `itch` | itch.io HTML5 channel | `jupiter-wave/comet-car:html5` |
-| `play-store` | Google Play | `internal` track |
-| `app-store` | App Store Connect | uploaded build, not submitted |
+All three deploys use the `prod` environment.
 
-Optional environment variables:
+| Destination | Default target |
+| --- | --- |
+| itch.io HTML5 channel | `jupiter-wave/comet-car:html5` |
+| Google Play | `internal` track |
+| App Store Connect | uploaded build, not submitted |
 
-- `itch`: `ITCH_TARGET`, `ITCH_CHANNEL`
-- `play-store`: `PLAY_TRACK` (`internal`, `alpha`, `beta`, `production`)
-- `app-store`: `APPLE_TEAM_ID`, `IOS_BUNDLE_ID`
+Optional `prod` environment variables:
+
+- `ITCH_TARGET`, `ITCH_CHANNEL`
+- `PLAY_TRACK` (`internal`, `alpha`, `beta`, `production`)
+- `APPLE_TEAM_ID`, `IOS_BUNDLE_ID`
 
 `PLAY_TRACK` defaults to `internal` until a production release has been
 promoted in Play Console. Set it to `production` when you want store
@@ -45,10 +48,9 @@ releases to go live from the tag.
 
 ## Secrets
 
-Store every credential as an **environment secret**, not a repository
-secret. Repeat the Unity secrets on all three environments.
+Store every credential as a secret on the `prod` environment.
 
-### Unity, on `itch`, `play-store`, and `app-store`
+### Unity
 
 | Secret | Value |
 | --- | --- |
@@ -61,7 +63,7 @@ Set `UNITY_LICENSE` or `UNITY_SERIAL`, matching the license type.
 GameCI activation docs:
 https://game.ci/docs/github/activation/
 
-### itch environment
+### itch.io
 
 | Secret | Value |
 | --- | --- |
@@ -69,7 +71,7 @@ https://game.ci/docs/github/activation/
 
 Docs: https://itch.io/docs/butler/login.html
 
-### play-store environment
+### Google Play
 
 | Secret | Value |
 | --- | --- |
@@ -88,7 +90,7 @@ base64 -i upload.keystore | pbcopy
 Play upload docs:
 https://game.ci/docs/github/deployment/android/
 
-### app-store environment
+### App Store
 
 | Secret | Value |
 | --- | --- |
