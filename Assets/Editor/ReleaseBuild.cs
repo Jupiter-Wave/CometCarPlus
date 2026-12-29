@@ -9,6 +9,9 @@ using UnityEngine;
 /// CI entry point that stamps a tag version and builds one player.
 /// </summary>
 public static class ReleaseBuild {
+  // Google Play requires updates to target Android 16 (API 36).
+  private const int PlayMinTargetSdk = 36;
+
   /// <summary>
   /// Builds the active target. Reads -releaseVersion, -buildNumber,
   /// and -customBuildPath from the Unity command line.
@@ -21,7 +24,7 @@ public static class ReleaseBuild {
 
     BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
     if (target == BuildTarget.Android) {
-      EditorUserBuildSettings.buildAppBundle = true;
+      ApplyAndroidReleaseSettings();
     }
 
     string outputDir = Path.GetDirectoryName(Path.GetFullPath(outputPath));
@@ -71,6 +74,74 @@ public static class ReleaseBuild {
   }
 
   /// <summary>
+  /// Builds an Android App Bundle that meets Play's target API rule.
+  /// GameCI skips its built-in script when buildMethod is custom, so
+  /// this method applies -androidTargetSdkVersion itself.
+  /// </summary>
+  private static void ApplyAndroidReleaseSettings() {
+    EditorUserBuildSettings.buildAppBundle = true;
+    ApplyAndroidTargetSdk();
+    EnsurePlayTargetSdk();
+    EnsureCompileSdkAtLeastTarget();
+  }
+
+  /// <summary>
+  /// Applies GameCI's -androidTargetSdkVersion when that argument is
+  /// present and names a concrete API level.
+  /// </summary>
+  private static void ApplyAndroidTargetSdk() {
+    string requested = FindArg("-androidTargetSdkVersion");
+    if (string.IsNullOrEmpty(requested)) {
+      return;
+    }
+
+    AndroidSdkVersions parsed;
+    if (!Enum.TryParse(requested, out parsed) ||
+        parsed == AndroidSdkVersions.AndroidApiLevelAuto) {
+      Debug.LogWarning(
+          "Ignoring androidTargetSdkVersion: " + requested);
+      return;
+    }
+
+    PlayerSettings.Android.targetSdkVersion = parsed;
+  }
+
+  /// <summary>
+  /// Raises the Android target API to PlayMinTargetSdk when Player
+  /// Settings or the CI argument would ship a lower level.
+  /// </summary>
+  private static void EnsurePlayTargetSdk() {
+    int targetSdk = (int)PlayerSettings.Android.targetSdkVersion;
+    if (targetSdk >= PlayMinTargetSdk) {
+      return;
+    }
+
+    Debug.LogWarning(
+        "Raising Android target SDK from " + targetSdk +
+        " to " + PlayMinTargetSdk + " for Google Play.");
+    PlayerSettings.Android.targetSdkVersion =
+        AndroidSdkVersions.AndroidApiLevel36;
+  }
+
+  /// <summary>
+  /// Keeps the compile API at least as high as the target API.
+  /// Automatic compile SDK already uses the highest installed level.
+  /// </summary>
+  private static void EnsureCompileSdkAtLeastTarget() {
+    AndroidSdkVersionFull compileSdk =
+        PlayerSettings.Android.compileSdkVersion;
+    int targetSdk = (int)PlayerSettings.Android.targetSdkVersion;
+    if (compileSdk == null ||
+        compileSdk.Major == 0 ||
+        compileSdk.Major >= targetSdk) {
+      return;
+    }
+
+    PlayerSettings.Android.compileSdkVersion =
+        new AndroidSdkVersionFull(targetSdk);
+  }
+
+  /// <summary>
   /// Returns true when value is three dotted integers.
   /// </summary>
   private static bool IsSemVer(string value) {
@@ -93,6 +164,19 @@ public static class ReleaseBuild {
   /// Reads a required command-line argument. name includes the leading dash.
   /// </summary>
   private static string RequireArg(string name) {
+    string value = FindArg(name);
+    if (string.IsNullOrEmpty(value)) {
+      Fail("Missing required argument " + name);
+    }
+
+    return value;
+  }
+
+  /// <summary>
+  /// Returns the value after name, or empty when the argument is absent.
+  /// name includes the leading dash.
+  /// </summary>
+  private static string FindArg(string name) {
     string[] args = Environment.GetCommandLineArgs();
     for (int i = 0; i < args.Length - 1; i++) {
       if (args[i] == name) {
@@ -100,7 +184,6 @@ public static class ReleaseBuild {
       }
     }
 
-    Fail("Missing required argument " + name);
     return string.Empty;
   }
 

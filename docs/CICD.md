@@ -56,7 +56,9 @@ Optional `prod` environment variables:
 The Android package name, iOS bundle ID, and Apple team ID come from
 Unity Player Settings. iOS uses `com.jupiterwave.CometCar` so uploads
 land on the existing App Store page. Android uses
-`com.jupiterwave.CometCarPlus`.
+`com.jupiterwave.CometCarPlus`. Android release builds target API 36
+so Play updates stay allowed. The Play job passes
+`AndroidApiLevel36`, and `ReleaseBuild` enforces that minimum.
 
 `PLAY_TRACK` defaults to `internal` until a production release has been
 promoted in Play Console. Set it to `production` when you want store
