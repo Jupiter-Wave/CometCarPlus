@@ -186,7 +186,7 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.jupiterwave.CometCarPlus
+    Android: rWave.CometCare.CometCar
     iPhone: com.jupiterwave.CometCar
   buildNumber:
     Standalone: 0
@@ -586,7 +586,10 @@ PlayerSettings:
   m_BuildTargetGroupLightmapSettings: []
   m_BuildTargetGroupLoadStoreDebugModeSettings: []
   m_BuildTargetNormalMapEncoding: []
-  m_BuildTargetDefaultTextureCompressionFormat: []
+  m_BuildTargetDefaultTextureCompressionFormat:
+  - serializedVersion: 3
+    m_BuildTarget: Android
+    m_Formats: 01000000i
   playModeTestRunnerEnabled: 0
   runPlayModeTestAsEditModeTest: 0
   actionOnDotNetUnhandledException: 1
@@ -862,6 +865,7 @@ PlayerSettings:
     Android: LEVELPLAY_DEPENDENCIES_INSTALLED;LEVELPLAY_EDM_INSTALLED
     Standalone: LEVELPLAY_DEPENDENCIES_INSTALLED;LEVELPLAY_EDM_INSTALLED
     WebGL: LEVELPLAY_DEPENDENCIES_INSTALLED;LEVELPLAY_EDM_INSTALLED
+    iPhone: LEVELPLAY_DEPENDENCIES_INSTALLED;LEVELPLAY_EDM_INSTALLED
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:
