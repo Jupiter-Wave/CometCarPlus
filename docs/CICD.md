@@ -4,7 +4,7 @@ Pushing a version tag starts `.github/workflows/release.yml`.
 A full tag such as `v2.0.2` builds WebGL, Android, and iOS, then
 deploys to itch.io and App Store Connect. A web tag such as
 `v2.0.1-web` builds WebGL and deploys only to itch.io. Play Store
-uploads stay off until the Play developer account is reinstated.
+uploads stay off until the Android signing key is confirmed.
 Web and mobile share one version line, so each release bumps the
 patch number even when only itch.io ships.
 
@@ -17,10 +17,11 @@ and pull-request runs.
 
 1. Add the environment secrets listed below.
 2. Create the itch.io page if it does not exist yet. Use the existing
-   App Store Connect app for `com.jupiterwave.CometCar`. Play Console
-   setup can wait until the account is back.
-3. After Play is reinstated, upload the first Android App Bundle by
-   hand, then remove `if: false` from the `play-store` job.
+   App Store Connect app for `com.wixsite.edgarsanmartinjr.CometCar`.
+3. Confirm the keystore secrets hold the upload key Play expects and
+   that the service account can release the app. Then replace
+   `if: false` on the `play-store` job with
+   `if: needs.prepare.outputs.web_only != 'true'`.
 4. Tag the commit and push the tag. Use `v2.0.1-web` for itch.io
    only, or `v2.0.2` for itch.io plus the mobile stores:
 
@@ -31,8 +32,10 @@ git push origin v2.0.1-web
 
 The first Plus release starts at `v2.0.0`. Both tag forms set the
 player version from the numeric part, so `v2.0.1-web` becomes
-`2.0.1`. The GitHub run number becomes the Android `versionCode`
-and iOS build number.
+`2.0.1`. The GitHub run number becomes the iOS build number. The
+Android `versionCode` is the run number plus 1000, so it stays above
+the codes of the old Play listing. Raise `AndroidBuildNumberOffset`
+in `Assets/Editor/ReleaseBuild.cs` if Play reports a higher code.
 
 ## Environment
 
@@ -54,11 +57,11 @@ Optional `prod` environment variables:
 - `PLAY_TRACK` (`internal`, `alpha`, `beta`, `production`)
 
 The Android package name, iOS bundle ID, and Apple team ID come from
-Unity Player Settings. iOS uses `com.jupiterwave.CometCar` so uploads
-land on the existing App Store page. Android uses
-`com.jupiterwave.CometCarPlus`. Android release builds target API 36
-so Play updates stay allowed. The Play job passes
-`AndroidApiLevel36`, and `ReleaseBuild` enforces that minimum.
+Unity Player Settings. iOS uses `com.wixsite.edgarsanmartinjr.CometCar`
+and Android uses `rWave.CometCare.CometCar`, so uploads land on the
+existing store pages. Android release builds target API 36 so Play
+updates stay allowed. The Play job passes `AndroidApiLevel36` and the
+keystore, and `ReleaseBuild` applies both.
 
 `PLAY_TRACK` defaults to `internal` until a production release has been
 promoted in Play Console. Set it to `production` when you want store
@@ -95,8 +98,8 @@ gh secret set UNITY_LICENSE --env ci-cache < Unity_lic.ulf
 ```
 
 Let the warm-up finish before pushing a tag. A warm tag run logs
-`Cache restored`. Add Android to the warm-up matrix when the Play
-Store job is turned on.
+`Cache restored`. Android stays out of the warm-up because
+`ReleaseBuild` requires the signing keystore for Android builds.
 
 ## Secrets
 
@@ -157,6 +160,7 @@ Create a Team API key with App Manager access. Docs:
 https://docs.fastlane.tools/app-store-connect-api/
 
 The provisioning profile must be an App Store profile for
-`com.jupiterwave.CometCar`. The uploaded iOS build appears on that
+`com.wixsite.edgarsanmartinjr.CometCar`. CI applies it only to the
+main app target. The uploaded iOS build appears on that
 existing App Store Connect app for TestFlight and review. Submitting
 the version for App Review stays a manual step.

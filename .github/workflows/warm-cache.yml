@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Add Android here when the Play Store job is turned on.
+          # Android is left out: ReleaseBuild requires its keystore.
           - platform: WebGL
             runner: ubuntu-latest
           - platform: iOS

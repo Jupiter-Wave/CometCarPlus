@@ -97,7 +97,7 @@ jobs:
   play-store:
     name: Build and publish to Play Store
     needs: prepare
-    # Play stays off until the developer account is reinstated.
+    # Play stays off until the Android signing key is confirmed.
     # After that, use: needs.prepare.outputs.web_only != 'true'
     if: false
     runs-on: ubuntu-latest

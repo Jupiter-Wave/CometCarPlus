@@ -11,6 +11,8 @@ using UnityEngine;
 public static class ReleaseBuild {
   // Google Play requires updates to target Android 16 (API 36).
   private const int PlayMinTargetSdk = 36;
+  // Lifts the Android version code above those of the old Play listing.
+  private const int AndroidBuildNumberOffset = 1000;
 
   /// <summary>
   /// Builds the active target. Reads -releaseVersion, -buildNumber,
@@ -69,20 +71,43 @@ public static class ReleaseBuild {
     }
 
     PlayerSettings.bundleVersion = version;
-    PlayerSettings.Android.bundleVersionCode = parsedBuildNumber;
+    PlayerSettings.Android.bundleVersionCode =
+        parsedBuildNumber + AndroidBuildNumberOffset;
     PlayerSettings.iOS.buildNumber = parsedBuildNumber.ToString();
   }
 
   /// <summary>
   /// Builds an Android App Bundle that meets Play's target API rule.
   /// GameCI skips its built-in script when buildMethod is custom, so
-  /// this method applies -androidTargetSdkVersion itself.
+  /// this method applies the SDK and keystore arguments itself.
   /// </summary>
   private static void ApplyAndroidReleaseSettings() {
     EditorUserBuildSettings.buildAppBundle = true;
     ApplyAndroidTargetSdk();
     EnsurePlayTargetSdk();
     EnsureCompileSdkAtLeastTarget();
+    ApplyAndroidKeystore();
+  }
+
+  /// <summary>
+  /// Signs the bundle with the keystore GameCI decodes into the
+  /// project root. Fails the build when any keystore value is missing.
+  /// </summary>
+  private static void ApplyAndroidKeystore() {
+    string keystorePath =
+        Path.GetFullPath(RequireArg("-androidKeystoreName"));
+    if (!File.Exists(keystorePath)) {
+      Fail("Android keystore not found: " + keystorePath);
+    }
+
+    PlayerSettings.Android.useCustomKeystore = true;
+    PlayerSettings.Android.keystoreName = keystorePath;
+    PlayerSettings.Android.keystorePass =
+        RequireArg("-androidKeystorePass");
+    PlayerSettings.Android.keyaliasName =
+        RequireArg("-androidKeyaliasName");
+    PlayerSettings.Android.keyaliasPass =
+        RequireArg("-androidKeyaliasPass");
   }
 
   /// <summary>

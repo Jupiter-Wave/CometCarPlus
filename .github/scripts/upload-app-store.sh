@@ -76,21 +76,46 @@ find_xcode_project() {
   echo "${project}"
 }
 
+# configure_signing switches the main app target to the distribution
+# certificate. Unity already sets manual signing and the team, and
+# only that target defines PROVISIONING_PROFILE_APP.
+configure_signing() {
+  local pbxproj="${PROJECT_PATH}/project.pbxproj"
+  if ! grep -q 'PROVISIONING_PROFILE_APP =' "${pbxproj}"; then
+    echo "PROVISIONING_PROFILE_APP is missing from ${pbxproj}"
+    exit 1
+  fi
+  perl -0pi -e 's{buildSettings = \{.*?\n\t*\};}{
+    my $block = $&;
+    if ($block =~ /PROVISIONING_PROFILE_APP =/) {
+      $block =~ s/= "iPhone Developer";/= "Apple Distribution";/g;
+    }
+    $block
+  }gse' "${pbxproj}"
+}
+
 read_player_settings
 decode_profile
 write_export_options
 PROJECT_PATH="$(find_xcode_project)"
+configure_signing
 
+# CocoaPods wraps the project in a workspace that must be built instead.
+XCODE_TARGET=(-project "${PROJECT_PATH}")
+WORKSPACE_PATH="${PROJECT_PATH%.xcodeproj}.xcworkspace"
+if [ -d "${WORKSPACE_PATH}" ]; then
+  XCODE_TARGET=(-workspace "${WORKSPACE_PATH}")
+fi
+
+# Only the main app target reads PROVISIONING_PROFILE_APP, so the
+# framework and Swift package targets get no provisioning profile.
 xcodebuild \
-  -project "${PROJECT_PATH}" \
+  "${XCODE_TARGET[@]}" \
   -scheme Unity-iPhone \
   -configuration Release \
   -archivePath "${ARCHIVE_PATH}" \
   archive \
-  CODE_SIGN_STYLE=Manual \
-  DEVELOPMENT_TEAM="${TEAM_ID}" \
-  PROVISIONING_PROFILE_SPECIFIER="${PROFILE_NAME}" \
-  CODE_SIGN_IDENTITY="Apple Distribution"
+  PROVISIONING_PROFILE_APP="${PROFILE_UUID}"
 
 xcodebuild \
   -exportArchive \
