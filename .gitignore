@@ -48,9 +48,4 @@ google-play-service-account.json
 /[Uu]ser[Ss]ettings/
 
 # Unity editor and shader logs
-/Logs/Editor.log
-/Logs/Editor-UDS.log
-/Logs/AssetImportWorker*.log
-/Logs/UDS-Service.log
-/Logs/upm.log
-/Logs/shadercompiler-*.log
+/[Ll]ogs/
