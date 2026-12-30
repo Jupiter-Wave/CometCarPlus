@@ -1,13 +1,14 @@
 using UnityEditor;
 using UnityEditor.Callbacks;
 #if UNITY_IOS
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor.iOS.Xcode;
 #endif
 
 /// <summary>
-/// Adds SafariServices, ATT, and the motion usage string for
-/// iOS player builds.
+/// Adds SafariServices, ATT, the motion usage string, and
+/// SKAdNetwork IDs for iOS player builds.
 /// </summary>
 public static class IosSafariViewPostProcess {
   /// <summary>
@@ -49,7 +50,36 @@ public static class IosSafariViewPostProcess {
     plist.root.SetString(
         "NSUserTrackingUsageDescription",
         "This identifier is used to show more relevant ads.");
+    AddSkAdNetworkIds(plist.root);
     plist.WriteToFile(plistPath);
 #endif
   }
+
+#if UNITY_IOS
+  /// <summary>
+  /// Merges the IDs in SkAdNetworkIds.txt into the SKAdNetworkItems
+  /// array of root, skipping IDs that LevelPlay already added.
+  /// </summary>
+  private static void AddSkAdNetworkIds(PlistElementDict root) {
+    const string itemsKey = "SKAdNetworkItems";
+    const string idKey = "SKAdNetworkIdentifier";
+
+    PlistElementArray items = root.values.ContainsKey(itemsKey)
+        ? root[itemsKey].AsArray()
+        : root.CreateArray(itemsKey);
+
+    HashSet<string> seen = new HashSet<string>();
+    foreach (PlistElement item in items.values) {
+      seen.Add(item.AsDict()[idKey].AsString());
+    }
+
+    foreach (string line in
+        File.ReadAllLines("Assets/Editor/SkAdNetworkIds.txt")) {
+      string id = line.Trim();
+      if (id.Length > 0 && seen.Add(id)) {
+        items.AddDict().SetString(idKey, id);
+      }
+    }
+  }
+#endif
 }
