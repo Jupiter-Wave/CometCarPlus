@@ -861,6 +861,7 @@ PlayerSettings:
   scriptingDefineSymbols:
     Android: LEVELPLAY_DEPENDENCIES_INSTALLED;LEVELPLAY_EDM_INSTALLED
     Standalone: LEVELPLAY_DEPENDENCIES_INSTALLED;LEVELPLAY_EDM_INSTALLED
+    WebGL: LEVELPLAY_DEPENDENCIES_INSTALLED;LEVELPLAY_EDM_INSTALLED
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:
